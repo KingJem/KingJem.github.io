@@ -1,0 +1,891 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ruhai">
+  <meta name="keywords" content="python go java Android js">
+  
+    <meta name="description" content="记录一次针对 H3C Magic NX30 Pro（ImmortalWrt 24.10.7）、Orange Pi 5 Plus 与飞牛 OS（fnOS）的家庭网络全链路优化与深度排障：涵盖 5GHz HE40→HE160 升级、IRQ 双核分流、双 IP DoH 防冷启动崩溃、usteer 5G 引导、RTL8852BE 低频段 20dBm 限制排查、香橙派纯千兆有线切换及坏线定位全过程与实测数据">
+<meta property="og:type" content="article">
+<meta property="og:title" content="家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS">
+<meta property="og:url" content="https://kingjem.github.io/2026/12/12/ImmortalWrt-%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C%E5%85%A8%E9%93%BE%E8%B7%AF%E4%BC%98%E5%8C%96%E4%B8%8E%E6%8E%92%E9%9A%9C%E5%AE%9E%E5%BD%95/index.html">
+<meta property="og:site_name" content="Ruhai&#39;s blogs">
+<meta property="og:description" content="记录一次针对 H3C Magic NX30 Pro（ImmortalWrt 24.10.7）、Orange Pi 5 Plus 与飞牛 OS（fnOS）的家庭网络全链路优化与深度排障：涵盖 5GHz HE40→HE160 升级、IRQ 双核分流、双 IP DoH 防冷启动崩溃、usteer 5G 引导、RTL8852BE 低频段 20dBm 限制排查、香橙派纯千兆有线切换及坏线定位全过程与实测数据">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T05:55:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T05:59:48.742Z">
+<meta property="article:author" content="Ruhai">
+<meta property="article:tag" content="ImmortalWrt">
+<meta property="article:tag" content="OpenWrt">
+<meta property="article:tag" content="Orange Pi">
+<meta property="article:tag" content="Wi-Fi 6">
+<meta property="article:tag" content="fnOS">
+<meta property="article:tag" content="家庭网络">
+<meta property="article:tag" content="网络优化">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS - Ruhai&#39;s blogs</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"kingjem.github.io","root":"/","version":"1.8.14","typing":{"enable":true,"typeSpeed":50,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 13:55" pubdate>
+          2026年12月12日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.1k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          68 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS</h1>
+            
+              <p class="note note-info">
+                
+                  
+                    本文最后更新于：2026年12月12日 下午
+                  
+                
+              </p>
+            
+            <div class="markdown-body">
+              
+              <h1 id="家庭网络全链路优化与排障实录：ImmortalWrt（NX30-Pro）-香橙派-飞牛-OS"><a href="#家庭网络全链路优化与排障实录：ImmortalWrt（NX30-Pro）-香橙派-飞牛-OS" class="headerlink" title="家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS"></a>家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS</h1><p>一次把家里主路由、旁路服务器和 NAS 全链路体检了一遍，顺带踩并填平了几个非常有代表性的硬件&#x2F;驱动&#x2F;软件暗坑。先上最终结果：</p>
+<ul>
+<li><strong>主路由 5GHz</strong>：从 <code>HE40</code>（上限 573 Mbps）→ 拔掉贴脸干扰路由、给香橙派接上千兆网线后解锁 <strong>信道 36 &#x2F; <code>HE160</code>（上限 2402 Mbps）</strong>，远距离 Mac 信号提升 +11 dB，协商速率最高实测到 <strong>1441 Mbps</strong>。</li>
+<li><strong>路由器内核与内存</strong>：原本所有有线 + 无线硬件中断 100% 挤在 CPU0，优化后有线走 CPU0、Wi-Fi <code>mt7915e</code> 分流至 CPU1，全接口 <code>rps_cpus=3</code>；可用内存从 <strong>43 MB 提升至 86 MB</strong>。</li>
+<li><strong>DNS 与漫游</strong>：切为阿里 + 腾讯<strong>双 IP DoH</strong> 并行竞速（避开 <code>c-ares</code> 冷启动崩溃死锁），启用 <code>usteer</code> 温和 5G 引导与 802.11k&#x2F;v。</li>
+<li><strong>香橙派（Orange Pi 5 Plus）</strong>：从此前 5G Wi-Fi（33% 丢包重传）→ 2.4G 兜底（97 Mbps）→ <strong>纯千兆有线（<code>1000Mb/s Full</code>）</strong>，多线程外网下载实测 <strong>363.7 Mbps（43.4 MB&#x2F;s）</strong>，到路由器延迟 <strong><code>0.22 ms</code></strong>，到公网延迟 <strong><code>16.43 ms</code>（抖动仅 <code>0.085 ms</code>）</strong>。</li>
+<li><strong>飞牛 OS（fnOS）</strong>：定位出“切千兆 1 秒即断、被迫降级百兆”的元凶是坏掉的 Cat5e 网线，换线后立稳 <strong><code>1000Mb/s Full</code></strong>。</li>
+</ul>
+<hr>
+<h2 id="一、初始网络拓扑与体检基线"><a href="#一、初始网络拓扑与体检基线" class="headerlink" title="一、初始网络拓扑与体检基线"></a>一、初始网络拓扑与体检基线</h2><p>核心设备如下：</p>
+<ul>
+<li><strong>主路由</strong>：H3C Magic NX30 Pro（MediaTek MT7981B 双核 A53 + 256 MB RAM），系统为 <strong>ImmortalWrt 24.10.7</strong>（Linux 6.6.159），已开启 HWNAT（<code>flow_offloading_hw=1</code>）、WED 无线硬件加速、<code>bridger</code>、<code>FullCone</code>、<code>BBR</code>、<code>fq_codel</code> 与 ZRAM。</li>
+<li><strong>家庭服务器</strong>：Orange Pi 5 Plus（Armbian Bookworm &#x2F; 6.1.115-vendor-rk35xx），运行 Docker 服务、内网导航与 <code>mihomo</code>，此前走 Wi-Fi（RTL8852BE）。</li>
+<li><strong>NAS</strong>：旧笔记本改装飞牛 OS（Core i5-3210M &#x2F; 8 GB RAM &#x2F; Realtek RTL8168 千兆有线口 + Broadcom BCM43142 无线）。</li>
+</ul>
+<p>体检发现的主要短板：</p>
+<ol>
+<li><strong>5GHz 被锁在 <code>HE40</code></strong>：信道 149 仅开了 40 MHz 频宽，2×2 Wi-Fi 6 上限被压在 573 Mbps；旁边还有一台多余旧路由器在信道 44 发射 <code>-11 dBm</code> 贴脸强信号，占死了 5G 低频段（36–64）。</li>
+<li><strong>2.4GHz 信道 6 极度拥挤</strong>：同频扫出 17 个邻近 AP（最强 <code>-56 dBm</code>），而信道 1 基本空闲。</li>
+<li><strong>DNS 配置不合理</strong>：依赖光猫明文转发、<code>min_cache_ttl=3600</code>（把所有域名强行缓存 1 小时，CDN&#x2F;动态解析滞后）、<code>nonegcache=1</code>（禁用负缓存）、<code>use_stale_cache</code> 写在 UCI 里实际未生成生效。</li>
+<li><strong>CPU 中断全挤在 CPU0</strong>：<code>/proc/interrupts</code> 显示 <code>mt7915e</code>（4769 万次）与 <code>15100000.ethernet</code>（436 万次）100% 落在 CPU0，CPU1 硬件中断为 0，跨核 IPI 接近 5000 万次。</li>
+<li><strong>Sysctl 冲突与内存水位偏高</strong>：<code>/etc/sysctl.conf</code> 与 <code>/etc/sysctl.d/</code> 存在重复定义；<code>vm.min_free_kbytes=16384</code> 在 228 MB 总内存上锁定过多物理内存，可用内存仅 ~43 MB。</li>
+<li><strong>残留配置杂乱</strong>：<code>/etc/config/</code> 残留 11 个历史 <code>dhcp.bak-*</code>，存在已失效的 <code>wwan</code> &#x2F; <code>wwan_sta</code> 接口与未用的 <code>radius</code> 自启。</li>
+</ol>
+<hr>
+<h2 id="二、主路由（ImmortalWrt）核心优化"><a href="#二、主路由（ImmortalWrt）核心优化" class="headerlink" title="二、主路由（ImmortalWrt）核心优化"></a>二、主路由（ImmortalWrt）核心优化</h2><h3 id="1-CPU-中断双核分流、RPS-与-Sysctl-整合"><a href="#1-CPU-中断双核分流、RPS-与-Sysctl-整合" class="headerlink" title="1. CPU 中断双核分流、RPS 与 Sysctl 整合"></a>1. CPU 中断双核分流、RPS 与 Sysctl 整合</h3><p>将 <code>packet_steering</code> 设为 <code>2</code>（双核 RPS），并在 <code>/etc/rc.local</code> 中按中断名称动态拆分硬件 IRQ（以太网绑 CPU0，Wi-Fi <code>mt7915e</code> 绑 CPU1）：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-comment"># /etc/rc.local</span><br><span class="hljs-keyword">for</span> irq <span class="hljs-keyword">in</span> $(awk -F: <span class="hljs-string">&#x27;/mt7915e/ &#123;gsub(/ /,&quot;&quot;,$1); print $1&#125;&#x27;</span> /proc/interrupts); <span class="hljs-keyword">do</span><br>	[ -w <span class="hljs-string">&quot;/proc/irq/<span class="hljs-variable">$irq</span>/smp_affinity&quot;</span> ] &amp;&amp; <span class="hljs-built_in">echo</span> 2 &gt; <span class="hljs-string">&quot;/proc/irq/<span class="hljs-variable">$irq</span>/smp_affinity&quot;</span><br><span class="hljs-keyword">done</span><br><span class="hljs-keyword">for</span> irq <span class="hljs-keyword">in</span> $(awk -F: <span class="hljs-string">&#x27;/15100000\.ethernet|mtk_eth/ &#123;gsub(/ /,&quot;&quot;,$1); print $1&#125;&#x27;</span> /proc/interrupts); <span class="hljs-keyword">do</span><br>	[ -w <span class="hljs-string">&quot;/proc/irq/<span class="hljs-variable">$irq</span>/smp_affinity&quot;</span> ] &amp;&amp; <span class="hljs-built_in">echo</span> 1 &gt; <span class="hljs-string">&quot;/proc/irq/<span class="hljs-variable">$irq</span>/smp_affinity&quot;</span><br><span class="hljs-keyword">done</span><br><span class="hljs-built_in">exit</span> 0<br></code></pre></td></tr></table></figure>
+
+<p>统一整理 <code>/etc/sysctl.conf</code>（删除重复的 <code>99-local.conf</code>）：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs ini"><span class="hljs-comment"># TCP &amp; Network Buffers</span><br><span class="hljs-attr">net.ipv4.tcp_congestion_control</span>=bbr<br><span class="hljs-attr">net.core.default_qdisc</span>=fq_codel<br><span class="hljs-attr">net.core.netdev_max_backlog</span>=<span class="hljs-number">2500</span><br><span class="hljs-attr">net.core.rmem_max</span>=<span class="hljs-number">1048576</span><br><span class="hljs-attr">net.core.wmem_max</span>=<span class="hljs-number">1048576</span><br><span class="hljs-attr">net.ipv4.tcp_rmem</span>=<span class="hljs-number">4096</span> <span class="hljs-number">87380</span> <span class="hljs-number">1048576</span><br><span class="hljs-attr">net.ipv4.tcp_wmem</span>=<span class="hljs-number">4096</span> <span class="hljs-number">16384</span> <span class="hljs-number">1048576</span><br><span class="hljs-attr">net.ipv4.tcp_fastopen</span>=<span class="hljs-number">3</span><br><br><span class="hljs-comment"># Netfilter Conntrack</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_max</span>=<span class="hljs-number">32768</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_tcp_timeout_established</span>=<span class="hljs-number">3600</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_tcp_timeout_time_wait</span>=<span class="hljs-number">60</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_tcp_timeout_close_wait</span>=<span class="hljs-number">30</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_tcp_timeout_fin_wait</span>=<span class="hljs-number">60</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_udp_timeout</span>=<span class="hljs-number">30</span><br><span class="hljs-attr">net.netfilter.nf_conntrack_udp_timeout_stream</span>=<span class="hljs-number">120</span><br><br><span class="hljs-comment"># Memory (256MB RAM + ZRAM)</span><br><span class="hljs-attr">vm.swappiness</span>=<span class="hljs-number">100</span><br><span class="hljs-attr">vm.vfs_cache_pressure</span>=<span class="hljs-number">100</span><br><span class="hljs-attr">vm.min_free_kbytes</span>=<span class="hljs-number">8192</span><br></code></pre></td></tr></table></figure>
+
+<p>后台顺带做轻量化：把猫饭主题采集间隔从 3 秒降频到 10 秒，禁用无用的 <code>radius</code> 自启，清理残留 <code>wwan</code> 配置与 ULA IPv6 前缀。</p>
+<p><strong>效果</strong>：<code>mt7915e</code> 中断完全迁至 CPU1（已稳定承接 100 万+ 次中断），以太网留在 CPU0，<code>eth0 / eth1 / phy0-ap0 / phy1-ap0</code> 的 <code>rps_cpus</code> 均为 <code>3</code>，可用内存从 <strong>43 MB 提升至 86 MB</strong>。</p>
+<h3 id="2-DNS-缓存优化与双-IP-DoH（避开-c-ares-冷启动死锁大坑）"><a href="#2-DNS-缓存优化与双-IP-DoH（避开-c-ares-冷启动死锁大坑）" class="headerlink" title="2. DNS 缓存优化与双 IP DoH（避开 c-ares 冷启动死锁大坑）"></a>2. DNS 缓存优化与双 IP DoH（避开 <code>c-ares</code> 冷启动死锁大坑）</h3><ul>
+<li><code>dnsmasq</code> 调整：<code>min_cache_ttl=60</code>、启用负缓存（<code>nonegcache=0</code>）、开启 <code>allservers=1</code>，并在 <code>/etc/dnsmasq.conf</code> 写入 <code>use-stale-cache=600</code> 让 2.93 版的过期缓存零延迟功能真正生效，同时保留内网 <code>.lan</code> 泛解析。</li>
+<li>安装 <code>https-dns-proxy</code> + <code>luci-app-https-dns-proxy</code>。</li>
+</ul>
+<blockquote>
+<p><strong>踩坑记录（非常典型）</strong>：最初配置域名型 DoH（<code>https://dns.alidns.com/dns-query</code>、<code>https://doh.pub/dns-query</code>）+ <code>force_ip_family=&#39;auto&#39;</code>，路由器冷启动重启后 <code>https-dns-proxy</code> 配合新版 <code>libcares 1.34.6</code> 触发了致命崩溃循环：<br><code>dns_poller.c:39 c-ares needed more IO event handler, than the number of provided nameservers</code><br>连续崩 6 次被 <code>procd</code> 停止，进而导致 <code>ntpd</code> 无法解析时间服务器、全网 DNS 超时死锁。</p>
+</blockquote>
+<p><strong>根治方案</strong>：改用国内两大公共 DNS 的<strong>纯 IP DoH 端点</strong>（官方 TLS 证书原生包含 IP SAN，完全绕过 <code>c-ares</code> 启动域名解析），并设 <code>force_ip_family &#39;ipv4&#39;</code>、<code>force_dns &#39;0&#39;</code>（不劫持内网代理的自定义 DNS）：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs ini">config main &#x27;config&#x27;<br>	option canary_domains_icloud &#x27;0&#x27;<br>	option canary_domains_mozilla &#x27;0&#x27;<br>	option dnsmasq_config_update &#x27;*&#x27;<br>	option force_dns &#x27;0&#x27;<br>	option notrack_dns &#x27;1&#x27;<br>	option procd_trigger_wan6 &#x27;0&#x27;<br>	option heartbeat_domain &#x27;-&#x27;<br>	option user &#x27;nobody&#x27;<br>	option group &#x27;nogroup&#x27;<br>	option listen_addr &#x27;127.0.0.1&#x27;<br>	option force_ip_family &#x27;ipv4&#x27;<br><br>config https-dns-proxy<br>	option bootstrap_dns &#x27;223.5.5.5,223.6.6.6,119.29.29.29,119.28.28.28&#x27;<br>	option resolver_url &#x27;https://223.5.5.5/dns-query&#x27;<br>	option listen_addr &#x27;127.0.0.1&#x27;<br>	option listen_port &#x27;5053&#x27;<br><br>config https-dns-proxy<br>	option bootstrap_dns &#x27;119.29.29.29,119.28.28.28,223.5.5.5,223.6.6.6&#x27;<br>	option resolver_url &#x27;https://1.12.12.12/dns-query&#x27;<br>	option listen_addr &#x27;127.0.0.1&#x27;<br>	option listen_port &#x27;5054&#x27;<br></code></pre></td></tr></table></figure>
+
+<p>实测两路 IP DoH 证书校验全部原生通过，冷查 ~50–100 ms，缓存命中 <strong><code>0.23–0.46 ms</code></strong>。</p>
+<h3 id="3-无线调优与-usteer-5G-引导"><a href="#3-无线调优与-usteer-5G-引导" class="headerlink" title="3. 无线调优与 usteer 5G 引导"></a>3. 无线调优与 <code>usteer</code> 5G 引导</h3><ul>
+<li><strong>2.4GHz（<code>radio0</code>）</strong>：从拥堵的信道 6 切到干净的 <strong>信道 1 &#x2F; <code>HE20</code></strong>，开启 <code>he_bss_color=&#39;16&#39;</code>、<code>dtim_period=&#39;3&#39;</code>，并设置 <strong><code>legacy_rates=&#39;0&#39;</code></strong> 禁用老旧 802.11b（1–11 Mbps）低速管理帧。</li>
+<li><strong>5GHz（<code>radio1</code>）</strong>：<ul>
+<li>拔掉旁边占着 44 信道 <code>-11 dBm</code> 的旧路由器后，低频段 36–64 彻底清空（最强邻居仅 <code>-81 dBm</code>，52–64 为 0 干扰）；</li>
+<li>固定 5G BSSID（避免增删接口或重启后 BSSID 跳变引发客户端握手异常）；</li>
+<li>最终在香橙派切为纯千兆有线后，正式升级为 <strong>信道 36 &#x2F; <code>HE160</code></strong>（中心信道 50，底噪 <code>-92 dBm</code>），开启 <code>he_bss_color=&#39;8&#39;</code>、802.11k&#x2F;v（<code>ieee80211k=&#39;1&#39;</code>、<code>bss_transition=&#39;1&#39;</code>、<code>wnm_sleep_mode=&#39;1&#39;</code>）。</li>
+</ul>
+</li>
+<li><strong>单路由 <code>usteer</code></strong>：开启 <code>local_mode=&#39;1&#39;</code>、<code>band_steering_interval=&#39;60000&#39;</code>、<code>band_steering_min_snr=&#39;-65&#39;</code>、<code>band_steering_threshold=&#39;0&#39;</code>，保持 <code>min_snr=&#39;0&#39;</code> 和 <code>assoc_steering=&#39;0&#39;</code>（只用 802.11v 温柔引导，不强踢弱信号设备）。</li>
+<li><strong>注意细节</strong>：每次 <code>wifi reload</code> 会重建 <code>phy*-ap0</code> 导致其 <code>rps_cpus</code> 归零，重载后需要顺手补一次 <code>/etc/init.d/packet_steering reload</code>。</li>
+</ul>
+<hr>
+<h2 id="三、排障实录：三个经典暗坑"><a href="#三、排障实录：三个经典暗坑" class="headerlink" title="三、排障实录：三个经典暗坑"></a>三、排障实录：三个经典暗坑</h2><h3 id="坑-1：香橙派（RTL8852BE）连不上-5G-信道-36-40-开机黑屏只剩闪烁光标"><a href="#坑-1：香橙派（RTL8852BE）连不上-5G-信道-36-40-开机黑屏只剩闪烁光标" class="headerlink" title="坑 1：香橙派（RTL8852BE）连不上 5G 信道 36&#x2F;40 + 开机黑屏只剩闪烁光标 _"></a>坑 1：香橙派（RTL8852BE）连不上 5G 信道 36&#x2F;40 + 开机黑屏只剩闪烁光标 <code>_</code></h3><p>切到 5G 信道 36 后，香橙派反复报 <code>did not acknowledge authentication response</code>，且接 HDMI 开机长达数分钟只见一个闪烁光标 <code>_</code>。排查发现是三重叠加：</p>
+<ol>
+<li><strong>Armbian CN 监管域功率限制</strong>：<code>iw reg get</code> 显示香橙派的 <code>rtw89_8852be</code> 在 CN 规则下，<strong>5G 低频段（5150–5350 MHz）被锁死在 <code>20 dBm + DFS + 80 MHz</code></strong>，而 <strong>高频段（5725–5850 MHz，信道 149–161）允许 <code>33 dBm</code> 无 DFS</strong>——发射功率相差 <strong>13 dB（20 倍）</strong>！因此它走 Wi-Fi 时只能在信道 149 稳定连接。</li>
+<li><strong>开机黑屏光标并非死机</strong>：<code>/boot/armbianEnv.txt</code> 配了 <code>console=serial</code>（启动日志全走串口，HDMI 空白），叠加 <code>systemd-networkd-wait-online.service</code> 苦等 Wi-Fi 上线阻塞 2 分钟超时，导致 <code>getty@tty1</code> 很晚才出现。</li>
+<li><strong>修复</strong>：<ul>
+<li>将 <code>/boot/armbianEnv.txt</code> 改为 <code>console=both</code>（HDMI 同步显示启动日志）；</li>
+<li>给 <code>systemd-networkd-wait-online.service</code> 加上 <code>--timeout=15</code>；</li>
+<li>禁用因内核缺 <code>xt_TCPMSS</code> 模块而报错的旧 <code>bypass-fix.service</code>；</li>
+<li>顺手清理了香橙派 <code>/root</code> 目录下 1.1 GB 的历史闲置残留（<code>.minikube</code>、<code>istio</code>、<code>tldr</code> 与调试脚本，<code>/root</code> 从 1.2 GB 瘦身至 77 MB），并优化 <code>.zshrc</code> 移除每次启动同步执行 <code>minikube ip</code> 的开销。</li>
+</ul>
+</li>
+</ol>
+<h3 id="坑-2：香橙派插上网线没反应-双口同-IP-的-ARP-冲突"><a href="#坑-2：香橙派插上网线没反应-双口同-IP-的-ARP-冲突" class="headerlink" title="坑 2：香橙派插上网线没反应 &amp; 双口同 IP 的 ARP 冲突"></a>坑 2：香橙派插上网线没反应 &amp; 双口同 IP 的 ARP 冲突</h3><ol>
+<li>最初给香橙派插上网线，路由器端口完全无链路信号——因为 <code>/etc/netplan</code> 里只配了 Wi-Fi，RTL8125B 2.5G 网口在 <code>admin DOWN</code> 状态下 PHY 断电。</li>
+<li>补齐 <code>netplan</code> 有线配置（<code>enP3p49s0</code> &#x2F; <code>enP4p65s0</code> 自动 DHCP，<code>metric 100</code>）并在路由器静态绑定加上两个有线 MAC 后，插线即刻上线 <code>1000Mb/s Full</code>。</li>
+<li>随即发现 <code>enP4p65s0</code> 和 <code>wlP2p33s0</code> 同时拿到同一个 IP（<code>192.168.5.2</code>），导致路由器 ARP 缓存仍指向无线 MAC、强制从有线 ping 路由器丢包。最终将香橙派切为<strong>纯千兆有线</strong>（停用 <code>wlP2p33s0</code>）并刷新路由器 ARP 后，延迟瞬间降至 <strong><code>0.22 ms</code></strong>，同时彻底释放了路由器 5G 信道 36 的 <strong><code>HE160</code></strong>。</li>
+<li><strong>附带小坑</strong>：在香橙派执行 <code>netplan apply</code> 会导致 <code>systemd-networkd</code> 清空 <code>mihomo</code> 注入的 TUN 策略路由（<code>ip rule</code> 出现 <code>goto 9010 [unresolved]</code>），执行完后需要 <code>systemctl restart mihomo</code> 重建规则。</li>
+</ol>
+<h3 id="坑-3：飞牛-OS-协商千兆-1-秒即断-内置-Broadcom-Wi-Fi-排查"><a href="#坑-3：飞牛-OS-协商千兆-1-秒即断-内置-Broadcom-Wi-Fi-排查" class="headerlink" title="坑 3：飞牛 OS 协商千兆 1 秒即断 &amp; 内置 Broadcom Wi-Fi 排查"></a>坑 3：飞牛 OS 协商千兆 1 秒即断 &amp; 内置 Broadcom Wi-Fi 排查</h3><ol>
+<li>飞牛 OS 接路由器时，内核日志出现典型症状：启动阶段 <code>100Mbps/Full</code> 稳住 13 秒，进系统切 <code>1Gbps/Full</code> 后每次 <strong>0.7–1 秒即 <code>Link is Down</code></strong>，最终被迫降级百兆。</li>
+<li>换上香橙派的完好网线后，飞牛 OS 的 Realtek RTL8168 网卡立刻稳在 <strong><code>1000Mb/s Full</code></strong>（0% 丢包、<code>0.56 ms</code>），实锤拆下来的旧 Cat5e 线内部断芯（百兆用 4 芯能通，千兆用 8 芯必断），同时在路由器为飞牛 OS 做好了固定静态 IP 绑定。</li>
+<li>至于飞牛 OS 内置的 Broadcom <code>BCM43142</code> 无线网卡：系统虽安装了 <code>broadcom-sta-dkms</code>，但飞牛定制内核 <code>6.18.18.c938-trim</code> 缺少对应 kernel headers 且上古闭源 <code>wl</code> 驱动难以适配 6.18 内核，本身也只是单频 2.4G 老网卡；后续最优解仍是换一根 Cat6 成品千兆网线（或 Linux 6.18 原生免驱的 MT7921AU &#x2F; Intel 网卡）。</li>
+</ol>
+<hr>
+<h2 id="四、优化前后实测对比"><a href="#四、优化前后实测对比" class="headerlink" title="四、优化前后实测对比"></a>四、优化前后实测对比</h2><h3 id="1-主路由与无线环境对比"><a href="#1-主路由与无线环境对比" class="headerlink" title="1. 主路由与无线环境对比"></a>1. 主路由与无线环境对比</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>优化前（实测基线）</th>
+<th>优化后（实测验收）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>5GHz 频宽 &amp; 理论上限</strong></td>
+<td>信道 149 &#x2F; <code>HE40</code>（573 Mbps）</td>
+<td><strong>信道 36 &#x2F; <code>HE160</code></strong>（<strong>2402 Mbps</strong>，底噪 <code>-92 dBm</code>）</td>
+</tr>
+<tr>
+<td><strong>5G 客户端协商速率</strong></td>
+<td>iPhone 573M &#x2F; 小米 413M &#x2F; Mac 344M</td>
+<td>iPhone <strong>960–1080M</strong> &#x2F; 小米 <strong>720M</strong> &#x2F; Mac <strong>864–1441M</strong></td>
+</tr>
+<tr>
+<td><strong>2.4GHz 干扰环境</strong></td>
+<td>信道 6（17 个同频 AP）</td>
+<td><strong>信道 1</strong> + 禁 802.11b <code>legacy_rates=0</code></td>
+</tr>
+<tr>
+<td><strong>DNS 解析</strong></td>
+<td>光猫明文、<code>min_cache_ttl=3600</code>、无负缓存</td>
+<td>阿里 + 腾讯<strong>双 IP DoH</strong> + <code>stale-cache=600</code>（缓存命中 <strong><code>0.23 ms</code></strong>）</td>
+</tr>
+<tr>
+<td><strong>CPU 中断分布</strong></td>
+<td>有线 + 无线 IRQ 100% 挤在 CPU0</td>
+<td>有线 → CPU0，Wi-Fi <code>mt7915e</code> → CPU1，全接口 <code>rps_cpus=3</code></td>
+</tr>
+<tr>
+<td><strong>路由器可用内存</strong></td>
+<td>~43 MB</td>
+<td>~<strong>86 MB</strong>（Swap 已用 0）</td>
+</tr>
+</tbody></table>
+<h3 id="2-香橙派（Orange-Pi-5-Plus）网络性能实测对比"><a href="#2-香橙派（Orange-Pi-5-Plus）网络性能实测对比" class="headerlink" title="2. 香橙派（Orange Pi 5 Plus）网络性能实测对比"></a>2. 香橙派（Orange Pi 5 Plus）网络性能实测对比</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>优化前（5G <code>-77 dBm</code>）</th>
+<th>书房 2.4G <code>HE20</code> 兜底</th>
+<th><strong>千兆有线（最终状态）</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>物理协商速率</strong></td>
+<td>103–206 Mbps（33% 重传）</td>
+<td>172–270 Mbps（<code>-47 dBm</code>）</td>
+<td><strong><code>1000 Mbps / Full</code></strong></td>
+</tr>
+<tr>
+<td><strong>到路由器延迟</strong></td>
+<td>—</td>
+<td>平均 <code>1.54 ms</code>（0% 丢包）</td>
+<td><strong>平均 <code>0.22–0.28 ms</code></strong>（0% 丢包）</td>
+</tr>
+<tr>
+<td><strong>到公网延迟（223.5.5.5）</strong></td>
+<td>—</td>
+<td>平均 <code>18.35 ms</code>（抖动 <code>2.70 ms</code>）</td>
+<td><strong>平均 <code>16.43 ms</code></strong>（<strong>抖动 <code>0.085 ms</code></strong>）</td>
+</tr>
+<tr>
+<td><strong>多线程直连外网下载</strong></td>
+<td>—</td>
+<td><code>97.3 Mbps</code>（11.6 MB&#x2F;s）</td>
+<td><strong><code>363.7 Mbps</code>（<code>43.4 MB/s</code>）</strong></td>
+</tr>
+</tbody></table>
+<h3 id="3-飞牛-OS-与无线-PC-实测"><a href="#3-飞牛-OS-与无线-PC-实测" class="headerlink" title="3. 飞牛 OS 与无线 PC 实测"></a>3. 飞牛 OS 与无线 PC 实测</h3><ul>
+<li><strong>飞牛 OS（换好线后）</strong>：<code>1000 Mbps / Full</code>，到路由器延迟 <strong><code>0.56 ms</code></strong>，到香橙派内网延迟 <strong><code>0.49 ms</code></strong>（0% 丢包）。</li>
+<li><strong>Windows PC（隔墙 5G 信号 57% &#x2F; <code>-78 dBm</code>）</strong>：8 线程直连国内 CDN 下载 <strong><code>195.3 Mbps</code>（23.3 MB&#x2F;s）</strong>，到路由器延迟 <strong><code>0–1 ms</code></strong>（0% 丢包）。</li>
+</ul>
+<hr>
+<h2 id="五、后续小建议"><a href="#五、后续小建议" class="headerlink" title="五、后续小建议"></a>五、后续小建议</h2><ul>
+<li><strong>NAT 优化</strong>：当前因运营商光猫处于路由模式，STUN 测出双层 NAT 导致上游呈 NAT4（对称形）；后续若有机会改桥接或至少在光猫后台把主路由设为 DMZ，可进一步改善 P2P &#x2F; Tailscale 直连体验。</li>
+<li><strong>物理连线</strong>：固定服务节点（香橙派、飞牛 OS）尽量全部走 8 芯 Cat6 有线，既能跑满千兆零抖动，又能把无线频段和 160 MHz 频宽完全留给手机与笔记本。</li>
+</ul>
+
+              
+            </div>
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C/" class="category-chain-item">家庭网络</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/ImmortalWrt/">#ImmortalWrt</a>
+      
+        <a href="/tags/OpenWrt/">#OpenWrt</a>
+      
+        <a href="/tags/%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C/">#家庭网络</a>
+      
+        <a href="/tags/Wi-Fi-6/">#Wi-Fi 6</a>
+      
+        <a href="/tags/Orange-Pi/">#Orange Pi</a>
+      
+        <a href="/tags/fnOS/">#fnOS</a>
+      
+        <a href="/tags/%E7%BD%91%E7%BB%9C%E4%BC%98%E5%8C%96/">#网络优化</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS</div>
+      <div>https://kingjem.github.io/2026/12/12/ImmortalWrt-家庭网络全链路优化与排障实录/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ruhai</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      <div class="license-meta-item">
+        <div>许可协议</div>
+        <div>
+          
+            
+            
+              <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+              <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                <i class="iconfont icon-by"></i>
+              </span>
+              </a>
+            
+          
+        </div>
+      </div>
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/10/Kasada%E5%AE%A2%E6%88%B7%E7%AB%AFVM%E9%80%86%E5%90%91-ming%E7%A6%BB%E7%BA%BF%E6%8B%86%E8%A7%A3%E4%B8%8Epyv8c%E6%8A%93tl/" title="拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl">
+                        <span class="hidden-mobile">拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> <br> <a href="https://github.com/KingJem" target="_blank" rel="noopener"><span>github.com/KingJem</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.0/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      headingSelector : CONFIG.toc.headingSelector || 'h1,h2,h3,h4,h5,h6',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      collapseDepth   : CONFIG.toc.collapseDepth || 0,
+      scrollSmooth    : true,
+      headingsOffset  : -boardTop
+    });
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+  });
+</script>
+
+
+  <script>
+  (function() {
+    var enableLang = CONFIG.code_language.enable && CONFIG.code_language.default;
+    var enableCopy = CONFIG.copy_btn;
+    if (!enableLang && !enableCopy) {
+      return;
+    }
+
+    function getBgClass(ele) {
+      return Fluid.utils.getBackgroundLightness(ele) >= 0 ? 'code-widget-light' : 'code-widget-dark';
+    }
+
+    var copyTmpl = '';
+    copyTmpl += '<div class="code-widget">';
+    copyTmpl += 'LANG';
+    copyTmpl += '</div>';
+    jQuery('.markdown-body pre').each(function() {
+      var $pre = jQuery(this);
+      if ($pre.find('code.mermaid').length > 0) {
+        return;
+      }
+      if ($pre.find('span.line').length > 0) {
+        return;
+      }
+
+      var lang = '';
+
+      if (enableLang) {
+        lang = CONFIG.code_language.default;
+        if ($pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2 && $pre.children().hasClass('hljs')) {
+          lang = $pre[0].children[0].classList[1];
+        } else if ($pre[0].getAttribute('data-language')) {
+          lang = $pre[0].getAttribute('data-language');
+        } else if ($pre.parent().hasClass('sourceCode') && $pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2) {
+          lang = $pre[0].children[0].classList[1];
+          $pre.parent().addClass('code-wrapper');
+        } else if ($pre.parent().hasClass('markdown-body') && $pre[0].classList.length === 0) {
+          $pre.wrap('<div class="code-wrapper"></div>');
+        }
+        lang = lang.toUpperCase().replace('NONE', CONFIG.code_language.default);
+      }
+      $pre.append(copyTmpl.replace('LANG', lang).replace('code-widget">',
+        getBgClass($pre[0]) + (enableCopy ? ' code-widget copy-btn" data-clipboard-snippet><i class="iconfont icon-copy"></i>' : ' code-widget">')));
+
+      if (enableCopy) {
+        Fluid.utils.createScript('https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js', function() {
+          var clipboard = new window.ClipboardJS('.copy-btn', {
+            target: function(trigger) {
+              var nodes = trigger.parentNode.childNodes;
+              for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].tagName === 'CODE') {
+                  return nodes[i];
+                }
+              }
+            }
+          });
+          clipboard.on('success', function(e) {
+            e.clearSelection();
+            e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-copy', 'icon-success');
+            setTimeout(function() {
+              e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-success', 'icon-copy');
+            }, 2000);
+          });
+        });
+      }
+    });
+  })();
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

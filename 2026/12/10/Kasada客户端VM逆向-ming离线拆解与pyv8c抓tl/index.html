@@ -1,0 +1,829 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ruhai">
+  <meta name="keywords" content="python go java Android js">
+  
+    <meta name="description" content="一次完整的 anti-bot JS 逆向实录。目标不是「过」Kasada,而是看清它的客户端 VM 怎么运作、token 怎么生成。方法论:两个 Rust + V8 补环境引擎分工协作 —— ming_iv8_rs 离线拆解字节码,pyv8c 跑 live 抓真实流量。  站点样本 chewy.com(Kasada &#x2F; KPSDK 防护)。所有 token 值均为一次性会话产物,文中截断">
+<meta property="og:type" content="article">
+<meta property="og:title" content="拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live &#x2F;tl">
+<meta property="og:url" content="https://kingjem.github.io/2026/12/10/Kasada%E5%AE%A2%E6%88%B7%E7%AB%AFVM%E9%80%86%E5%90%91-ming%E7%A6%BB%E7%BA%BF%E6%8B%86%E8%A7%A3%E4%B8%8Epyv8c%E6%8A%93tl/index.html">
+<meta property="og:site_name" content="Ruhai&#39;s blogs">
+<meta property="og:description" content="一次完整的 anti-bot JS 逆向实录。目标不是「过」Kasada,而是看清它的客户端 VM 怎么运作、token 怎么生成。方法论:两个 Rust + V8 补环境引擎分工协作 —— ming_iv8_rs 离线拆解字节码,pyv8c 跑 live 抓真实流量。  站点样本 chewy.com(Kasada &#x2F; KPSDK 防护)。所有 token 值均为一次性会话产物,文中截断">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-10T02:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T05:59:48.742Z">
+<meta property="article:author" content="Ruhai">
+<meta property="article:tag" content="JS逆向">
+<meta property="article:tag" content="Kasada">
+<meta property="article:tag" content="VMP">
+<meta property="article:tag" content="XTEA">
+<meta property="article:tag" content="安全">
+<meta property="article:tag" content="补环境">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl - Ruhai&#39;s blogs</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"kingjem.github.io","root":"/","version":"1.8.14","typing":{"enable":true,"typeSpeed":50,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-10 10:20" pubdate>
+          2026年12月10日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          11k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          91 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl</h1>
+            
+              <p class="note note-info">
+                
+                  
+                    本文最后更新于：2026年12月12日 下午
+                  
+                
+              </p>
+            
+            <div class="markdown-body">
+              
+              <p>一次完整的 anti-bot JS 逆向实录。目标不是「过」Kasada,而是<strong>看清它的客户端 VM 怎么运作、token 怎么生成</strong>。方法论:两个 Rust + V8 补环境引擎分工协作 —— <strong>ming_iv8_rs 离线拆解字节码,pyv8c 跑 live 抓真实流量</strong>。</p>
+<blockquote>
+<p>站点样本 chewy.com(Kasada &#x2F; KPSDK 防护)。所有 token 值均为一次性会话产物,文中截断仅作结构示意。纯安全研究 &#x2F; 教育用途。</p>
+</blockquote>
+<span id="more"></span>
+
+<h2 id="0-两个引擎-两种定位"><a href="#0-两个引擎-两种定位" class="headerlink" title="0. 两个引擎,两种定位"></a>0. 两个引擎,两种定位</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>ming_iv8_rs</th>
+<th>pyv8c</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实现</td>
+<td>Rust + PyO3 + V8 补环境 + JS RE 工具箱</td>
+<td>Rust V8 核心 + <strong>整套 Python 实现的浏览器环境</strong></td>
+</tr>
+<tr>
+<td>网络</td>
+<td><strong>离线</strong>(set_network_handler 只给 (url,method)→(status,body))</td>
+<td>真实网络(curl_cffi,impersonate&#x3D;chrome)</td>
+</tr>
+<tr>
+<td>过 Kasada</td>
+<td>❌ 必 bail</td>
+<td>✅ 实测解开(200 + KP_UIDz-ssn)</td>
+</tr>
+<tr>
+<td>擅长</td>
+<td><strong>离线拆 VMP &#x2F; 反混淆 &#x2F; 抽原语</strong></td>
+<td><strong>live 运行时 &#x2F; 过检测 &#x2F; 抓真实值</strong></td>
+</tr>
+</tbody></table>
+<p>一句话:<strong>ming 是手术刀,pyv8c 是活体。</strong> 本文两者都用。</p>
+<h2 id="1-挑战流程概览"><a href="#1-挑战流程概览" class="headerlink" title="1. 挑战流程概览"></a>1. 挑战流程概览</h2><figure class="highlight stylus"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs stylus">GET chewy<span class="hljs-selector-class">.com</span> → <span class="hljs-number">429</span> + 挑战 <span class="hljs-built_in">HTML</span>(window<span class="hljs-selector-class">.KPSDK</span> 引导)<br>             → ips<span class="hljs-selector-class">.js</span>(~<span class="hljs-number">820</span>KB 混淆)<br>VM 收集指纹 → fetch cloudflare.com/cdn-cgi/trace<br>          → POST …/<span class="hljs-built_in">tl</span>(加密 sensor 载荷)<br>          → 返回 <span class="hljs-attribute">x</span>-kpsdk-ct + Set-Cookie KP_UIDz-ssn<br>GET chewy<span class="hljs-selector-class">.com</span> → <span class="hljs-number">200</span>(真实页)<br></code></pre></td></tr></table></figure>
+
+<h2 id="2-用-ming-离线拆-VM"><a href="#2-用-ming-离线拆-VM" class="headerlink" title="2. 用 ming 离线拆 VM"></a>2. 用 ming 离线拆 VM</h2><p>ming 离线执行任意 JS。关键手法:<strong>hook <code>eval</code> &#x2F; <code>Function</code>,dump 每次会话动态生成的程序</strong>。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python">ctx.<span class="hljs-built_in">eval</span>(<span class="hljs-string">&#x27;&#x27;&#x27;</span><br><span class="hljs-string">  globalThis.__cap = [];</span><br><span class="hljs-string">  var oe = globalThis.eval;</span><br><span class="hljs-string">  globalThis.eval = function(s)&#123; if(typeof s===&quot;string&quot;) __cap.push(&#123;t:&quot;eval&quot;,body:s&#125;); return oe(s); &#125;;</span><br><span class="hljs-string">  var OF = globalThis.Function;</span><br><span class="hljs-string">  function F()&#123; var a=[].slice.call(arguments); __cap.push(&#123;t:&quot;Function&quot;,body:String(a[a.length-1])&#125;); return OF.apply(this,a); &#125;</span><br><span class="hljs-string">  F.prototype = OF.prototype; globalThis.Function = F;</span><br><span class="hljs-string">&#x27;&#x27;&#x27;</span>)<br>ctx.set_network_handler(handler)     <span class="hljs-comment"># 离线喂 trace 响应</span><br>ctx.add_resource(ips_url, ips_body)  <span class="hljs-comment"># 离线喂 ips.js</span><br>ctx.page_load(html, base_url=HOME)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-1-VM-构成-179-段动态生成代码"><a href="#2-1-VM-构成-179-段动态生成代码" class="headerlink" title="2.1 VM 构成:179 段动态生成代码"></a>2.1 VM 构成:179 段动态生成代码</h3><p>ips.js 里<strong>只有 1 处 <code>new Function</code></strong>(约 197 次调用,就是 VM 的代码生成器),产出 179 段:</p>
+<ul>
+<li><strong>170 条 opcode handler</strong>(<code>function(n,e,a,v,i,r){...}</code>,一台栈式 JSVMP):<ul>
+<li>40× <code>scopelookup</code>(<code>throw &#39;ball&#39;</code> 作用域链游走 —— 正常变量解析,非 bail)</li>
+<li>算术&#x2F;位运算 ×2(整数 + 浮点变体):add&#x2F;sub&#x2F;mul&#x2F;div&#x2F;mod&#x2F;xor&#x2F;or&#x2F;and&#x2F;shl&#x2F;shr&#x2F;ushr</li>
+<li>比较:lt&#x2F;gt&#x2F;le&#x2F;ge&#x2F;eq&#x2F;neq&#x2F;seq&#x2F;sneq</li>
+<li>类型&#x2F;对象:typeof&#x2F;instanceof&#x2F;in&#x2F;delete&#x2F;construct&#x2F;regex&#x2F;newarr</li>
+<li>控制流:jump×5、branch×4</li>
+</ul>
+</li>
+<li><strong>5 个反模拟探针</strong>(见 §4)</li>
+<li><strong>1 个 token 签名器</strong>(见 §3)</li>
+</ul>
+<p>无 Worker &#x2F; Blob &#x2F; importScripts —— VM 在主 realm 执行。</p>
+<h2 id="3-Token-签名器-XTEA-海绵-MAC"><a href="#3-Token-签名器-XTEA-海绵-MAC" class="headerlink" title="3. Token 签名器 &#x3D; XTEA 海绵 MAC"></a>3. Token 签名器 &#x3D; XTEA 海绵 MAC</h2><p>最有价值的一段(1173 字符)完整解码如下 —— 运算符优先级展开后<strong>逐字节对上标准 XTEA</strong>:</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">function</span> <span class="hljs-title function_">n</span>(<span class="hljs-params">s, c</span>) &#123;                              <span class="hljs-comment">// ← 标准 XTEA 轮函数</span><br>  <span class="hljs-keyword">var</span> u = c[<span class="hljs-number">0</span>], m = c[<span class="hljs-number">1</span>], d = <span class="hljs-number">0</span>, p = <span class="hljs-number">2654435769</span>; <span class="hljs-comment">// p = 0x9E3779B9(黄金比 delta,TEA 签名常量)</span><br>  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> f = <span class="hljs-number">0</span>; f &lt; <span class="hljs-number">32</span>; f += <span class="hljs-number">1</span>) &#123;              <span class="hljs-comment">// 32 轮</span><br>    u = u + (((m &lt;&lt; <span class="hljs-number">4</span> ^ m &gt;&gt; <span class="hljs-number">5</span>) + m) ^ (d + s[d &amp; <span class="hljs-number">3</span>]))      | <span class="hljs-number">0</span>;<br>    d = d + p | <span class="hljs-number">0</span>;<br>    m = m + (((u &lt;&lt; <span class="hljs-number">4</span> ^ u &gt;&gt; <span class="hljs-number">5</span>) + u) ^ (d + s[d &gt;&gt; <span class="hljs-number">11</span> &amp; <span class="hljs-number">3</span>])) | <span class="hljs-number">0</span>;<br>  &#125;<br>  <span class="hljs-keyword">return</span> [u, m];<br>&#125;<br><span class="hljs-keyword">function</span> <span class="hljs-title function_">a</span>(<span class="hljs-params">s</span>)&#123; <span class="hljs-keyword">if</span>(s.<span class="hljs-property">length</span>!==<span class="hljs-number">16</span>) <span class="hljs-keyword">throw</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;key must be 128-bit&quot;</span>); <span class="hljs-keyword">return</span> [<span class="hljs-title function_">o</span>(s,<span class="hljs-number">0</span>),<span class="hljs-title function_">o</span>(s,<span class="hljs-number">4</span>),<span class="hljs-title function_">o</span>(s,<span class="hljs-number">8</span>),<span class="hljs-title function_">o</span>(s,<span class="hljs-number">12</span>)]; &#125;  <span class="hljs-comment">// 128-bit KEY</span><br><span class="hljs-keyword">function</span> <span class="hljs-title function_">i</span>(<span class="hljs-params">s</span>)&#123; <span class="hljs-keyword">if</span>(s.<span class="hljs-property">length</span>!==<span class="hljs-number">8</span>)  <span class="hljs-keyword">throw</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">&quot;iv must be 64-bit&quot;</span>);   <span class="hljs-keyword">return</span> [<span class="hljs-title function_">o</span>(s,<span class="hljs-number">0</span>),<span class="hljs-title function_">o</span>(s,<span class="hljs-number">4</span>)]; &#125;                 <span class="hljs-comment">// 64-bit  IV</span><br><span class="hljs-keyword">function</span> <span class="hljs-title function_">r</span>(<span class="hljs-params">s, blk, data, p, f</span>)&#123; <span class="hljs-keyword">var</span> D = <span class="hljs-title function_">n</span>(s, [data[<span class="hljs-number">0</span>]^blk[<span class="hljs-number">0</span>], data[<span class="hljs-number">1</span>]^blk[<span class="hljs-number">1</span>]]); <span class="hljs-title function_">e</span>(p,f,D); <span class="hljs-keyword">return</span> D; &#125;         <span class="hljs-comment">// XOR→XTEA</span><br><span class="hljs-keyword">function</span> <span class="hljs-title function_">l</span>(<span class="hljs-params">key, iv, data</span>)&#123; <span class="hljs-comment">/* p=5 滑窗,逐 64-bit 块经 r() 吸收,下一块位置 = y[0]%块数,返回 tag P */</span> &#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>结论:Kasada 的签名底层 &#x3D; XTEA(32 轮,delta <code>0x9E3779B9</code>)跑在自定义海绵 &#x2F; Feistel MAC 模式</strong>:key 128-bit(16 字节)、iv 64-bit(8 字节),逐 64-bit 块吸收指纹数据、XOR 后 XTEA 加密,输出标签 P。</p>
+<h2 id="4-反模拟探针清单"><a href="#4-反模拟探针清单" class="headerlink" title="4. 反模拟探针清单"></a>4. 反模拟探针清单</h2><p>VM 生成的 5 个检测探针:</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs js"><span class="hljs-keyword">class</span> <span class="hljs-title class_">kekko</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">Function.toString</span> &#123;&#125;          <span class="hljs-comment">// toString 必须是 native(可被 class extends)</span><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">kek</span>   <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">JSON.stringify</span> &#123;&#125;             <span class="hljs-comment">// JSON.stringify native 检测</span><br>navigator.<span class="hljs-property">permissions</span>.<span class="hljs-title function_">query</span>().<span class="hljs-title function_">catch</span>(<span class="hljs-function"><span class="hljs-params">e</span> =&gt;</span> e.<span class="hljs-property">stack</span>) <span class="hljs-comment">// permissions.query 行为/栈</span><br><span class="hljs-keyword">let</span> <span class="hljs-title function_">l</span>=c=&gt;(c&lt;<span class="hljs-number">1</span>)?(<span class="hljs-function">()=&gt;</span>&#123;<span class="hljs-keyword">try</span>&#123;<span class="hljs-literal">null</span>[<span class="hljs-number">0</span>]()&#125;<span class="hljs-keyword">catch</span>(e)&#123;<span class="hljs-keyword">return</span> e.<span class="hljs-property">stack</span>&#125;&#125;)():<span class="hljs-title function_">l</span>(c-<span class="hljs-number">1</span>); <span class="hljs-title function_">l</span>(<span class="hljs-number">30</span>)  <span class="hljs-comment">// 栈深/格式</span><br>e.<span class="hljs-property">srcdoc</span> = v;                                      <span class="hljs-comment">// iframe srcdoc 探针</span><br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<p>实测:把 ming 在这些探针<strong>逐项</strong>对齐到真实 Chrome(native toString、permissions.query reject、栈格式、修 <code>Date.toString</code> 的 <code>[object code]</code> bug…),<strong>bail 一个都不动</strong>。说明客户端 bail 不是单点指纹失败,而是<strong>系统性完整性检查</strong> —— 这也是 pyv8c 要实现整套环境才过的原因。</p>
+</blockquote>
+<h2 id="5-追踪-key-IV-谁都想问的问题"><a href="#5-追踪-key-IV-谁都想问的问题" class="headerlink" title="5. 追踪 key&#x2F;IV:谁都想问的问题"></a>5. 追踪 key&#x2F;IV:谁都想问的问题</h2><p>给签名器 <code>l/a/i/r</code> 注入日志后离线跑 ming:<strong>0 次调用</strong>。签名发生在 trace 之后、POST &#x2F;tl 之前,正是 ming bail 的那一步 —— <strong>离线拿不到 key&#x2F;IV</strong>。</p>
+<p>换 pyv8c(能解开),用 <code>set_content</code> 把 logger 作为首个内联脚本塞进挑战 HTML。注意要<strong>绕过 <code>(function(){}).constructor</code> 取真 Function</strong>:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs python">F.prototype = OF.prototype;<br>OF.prototype.constructor = F;   <span class="hljs-comment"># 关键:否则混淆代码从原型拿到真 Function</span><br>globalThis.Function = F;<br></code></pre></td></tr></table></figure>
+
+<p>结果:hook 命中(<code>matched=1, patched=1</code>),挑战解开,但签名器原语<strong>仍 0 调用</strong>。</p>
+<blockquote>
+<p>→ <strong>这份 XTEA 是条件触发的重载荷加密器,不在首页 token 路径上。</strong> 这条 set_content 路径分叉去了 <code>reporting.cdndex.io/error</code>(Kasada 的 sensor 端点,「error」是障眼名),body 是 <code>{&quot;data&quot;:&quot;&lt;base64&gt;&quot;}</code>、39KB→29675B、多字节滚动 XOR。<br>副产品:<strong>pyv8c 也往 &#x2F;error 发、也解开</strong> → 证明错误上报是正常遥测,不是致命 bail。</p>
+</blockquote>
+<h2 id="6-native-层抓-live-tl-完整流程"><a href="#6-native-层抓-live-tl-完整流程" class="headerlink" title="6. native 层抓 live &#x2F;tl(完整流程)"></a>6. native 层抓 live &#x2F;tl(完整流程)</h2><p>&#x2F;tl 走原生网络层,page JS 钩不到。改为 monkeypatch pyv8c 的 curl_cffi transport —— 所有 HTTP 的必经之路:</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> pyv8c.network.curl_cffi <span class="hljs-keyword">import</span> CurlCffiTransport<br>_orig = CurlCffiTransport._single_call<br><span class="hljs-keyword">async</span> <span class="hljs-keyword">def</span> <span class="hljs-title function_">_patched</span>(<span class="hljs-params">self, request</span>):<br>    resp = <span class="hljs-keyword">await</span> _orig(<span class="hljs-variable language_">self</span>, request)<br>    CAP.append(&#123;<span class="hljs-string">&quot;url&quot;</span>:request.url, <span class="hljs-string">&quot;headers&quot;</span>:<span class="hljs-built_in">dict</span>(request.headers),<br>                <span class="hljs-string">&quot;body&quot;</span>:request.body, <span class="hljs-string">&quot;resp&quot;</span>:resp.headers&#125;)<br>    <span class="hljs-keyword">return</span> resp<br>CurlCffiTransport._single_call = _patched<br></code></pre></td></tr></table></figure>
+
+<p>用普通 <code>page.goto()</code>(<strong>不是</strong> set_content —— 它分叉;goto 走真实二进制 &#x2F;tl)实抓:</p>
+<figure class="highlight gams"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs gams">① GET chewy.com                    → <span class="hljs-number">429</span>   ← x-kpsdk-ct(服务端初始 CT), x-kpsdk-r: <span class="hljs-number">1</span>-AA<br>② GET /<span class="hljs-number">149e9513</span>…/<span class="hljs-number">2</span>d206a39…         → <span class="hljs-number">200</span>   = ips.js(UUID 路径), <span class="hljs-keyword">Set</span>-Cookie <span class="hljs-comment">KP_UIDz-ssn(</span>初始<span class="hljs-comment">)</span><br>③ GET <span class="hljs-comment">cloudflare.com</span>/cdn-cgi/<span class="hljs-comment">trace</span> → <span class="hljs-comment">200</span><br>④ POST /<span class="hljs-number">149e9513</span>…/<span class="hljs-comment">2d206a39</span>…/tl     → <span class="hljs-number">200</span>   ★ 签名提交 ★<br>     REQ  x-kpsdk-ct / <span class="hljs-comment">x-kpsdk-im</span> / x-kpsdk-dt(base36 设备·计时令牌,疑含 IV/<span class="hljs-comment">counter)</span><br>     REQ  <span class="hljs-comment">body = 20242</span> 字节【纯二进制】  ← <span class="hljs-comment">XTEA</span> 加密的 <span class="hljs-comment">sensor</span> 载荷<br>     RESP <span class="hljs-comment">x-kpsdk-cr: true   x-kpsdk-st: &lt;epoch-ms&gt;   x-kpsdk-ct: &lt;</span>新 <span class="hljs-comment">CT&gt;</span><br>     RESP <span class="hljs-comment">Set-Cookie: KP_UIDz-ssn=&lt;</span>激活态<span class="hljs-comment">&gt;</span><br>⑤ GET <span class="hljs-comment">chewy.com</span>                    → <span class="hljs-comment">200(1.5MB</span> 真实页<span class="hljs-comment">)</span>✅<br></code></pre></td></tr></table></figure>
+
+<h3 id="Token-清单"><a href="#Token-清单" class="headerlink" title="Token 清单"></a>Token 清单</h3><table>
+<thead>
+<tr>
+<th>头</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>x-kpsdk-ct</code></td>
+<td>主令牌,每步轮换(服务端 ↔ 客户端)</td>
+</tr>
+<tr>
+<td><code>x-kpsdk-im</code></td>
+<td>实例 &#x2F; 完整性令牌</td>
+</tr>
+<tr>
+<td><code>x-kpsdk-dt</code></td>
+<td>base36 设备·计时令牌(疑似含 IV&#x2F;counter)</td>
+</tr>
+<tr>
+<td><code>x-kpsdk-st</code></td>
+<td>服务端时间戳</td>
+</tr>
+<tr>
+<td><code>x-kpsdk-cr: true</code></td>
+<td>挑战已解</td>
+</tr>
+<tr>
+<td>POST &#x2F;tl body(20KB bin)</td>
+<td><strong>XTEA 加密的指纹 sensor</strong></td>
+</tr>
+</tbody></table>
+<h2 id="7-结论"><a href="#7-结论" class="headerlink" title="7. 结论"></a>7. 结论</h2><ol>
+<li><strong>签名器 &#x3D; XTEA 海绵 MAC</strong>(key 16B &#x2F; IV 8B &#x2F; 32 轮 &#x2F; delta 0x9E3779B9)—— ming 离线解码。</li>
+<li><strong>它的输出 &#x3D; POST &#x2F;tl 的 20KB 二进制 body</strong> —— pyv8c native 层实抓。</li>
+<li><strong>key&#x2F;IV 在 VM 构建 &#x2F;tl 时生成</strong>,很可能绑定 <code>x-kpsdk-dt</code> + 初始服务端 CT。真实流程走原生层,文档 JS 钩不到。</li>
+<li>客户端 bail 是<strong>系统性完整性检查</strong>,不是单点指纹 —— 逐项对齐不解锁。</li>
+</ol>
+<blockquote>
+<p><strong>静态拆解 + 离线执行分析 → ming;活的运行时 &#x2F; 过检测 &#x2F; 抓真实值 → pyv8c。</strong><br>ming 不是「只能做 VMP 分析」,而是一把离线 JS 逆向的手术刀;凡是「活」的场景都归 pyv8c。两者合用,才把 Kasada 的客户端 VM 从字节码一路看到了 live &#x2F;tl。</p>
+</blockquote>
+<p>顺带:这轮给 ming_iv8_rs 发现并修了 4 处反检测 tell(toString 原生化、Date.now 整数、Date.toString 的 <code>[object code]</code>、permissions.query 参数校验),已提 PR 给原作者。</p>
+<hr>
+<h2 id="附录-A-ming-离线拆-VM-复现脚本"><a href="#附录-A-ming-离线拆-VM-复现脚本" class="headerlink" title="附录 A:ming 离线拆 VM 复现脚本"></a>附录 A:ming 离线拆 VM 复现脚本</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-string">&quot;&quot;&quot;Kasada (KPSDK) VM —— ming_iv8_rs 离线拆解</span><br><span class="hljs-string">Hook eval/Function 导出 chewy ips.js 动态生成的程序,分类 opcode/探针/签名器,解码 XTEA。</span><br><span class="hljs-string">样本放 ~/src/kasada/&#123;challenge.html, ips.js, meta.json(&#123;&quot;home&quot;:&quot;https://www.chewy.com/&quot;&#125;)&#125;</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-keyword">import</span> re, os, json, time<br><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter<br><span class="hljs-keyword">import</span> iv8_rs<br><br>K = os.environ.get(<span class="hljs-string">&quot;KASADA_DIR&quot;</span>, os.path.expanduser(<span class="hljs-string">&quot;~/src/kasada&quot;</span>))<br>meta = json.load(<span class="hljs-built_in">open</span>(os.path.join(K, <span class="hljs-string">&quot;meta.json&quot;</span>)))<br>html = <span class="hljs-built_in">open</span>(os.path.join(K, <span class="hljs-string">&quot;challenge.html&quot;</span>), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>).read()<br>ips = <span class="hljs-built_in">open</span>(os.path.join(K, <span class="hljs-string">&quot;ips.js&quot;</span>), encoding=<span class="hljs-string">&quot;utf-8&quot;</span>).read()<br>m = re.search(<span class="hljs-string">r&#x27;src=&quot;([^&quot;]+ips\.js[^&quot;]*)&quot;&#x27;</span>, html)<br>ips_url = <span class="hljs-string">&quot;https://www.chewy.com&quot;</span> + m.group(<span class="hljs-number">1</span>).replace(<span class="hljs-string">&quot;&amp;amp;&quot;</span>, <span class="hljs-string">&quot;&amp;&quot;</span>)<br><br>ctx = iv8_rs.JSContext(time_mode=<span class="hljs-string">&quot;system&quot;</span>)<br>ctx.<span class="hljs-built_in">eval</span>(<span class="hljs-string">r&#x27;&#x27;&#x27;</span><br><span class="hljs-string">(function()&#123;</span><br><span class="hljs-string">  globalThis.__cap = [];</span><br><span class="hljs-string">  var oe = globalThis.eval;</span><br><span class="hljs-string">  globalThis.eval = function(s)&#123; try&#123; if(typeof s===&quot;string&quot;) globalThis.__cap.push(&#123;t:&quot;eval&quot;, body:s&#125;); &#125;catch(_)&#123; &#125; return oe(s); &#125;;</span><br><span class="hljs-string">  var OF = globalThis.Function;</span><br><span class="hljs-string">  function F()&#123; try&#123; var a=Array.prototype.slice.call(arguments); globalThis.__cap.push(&#123;t:&quot;Function&quot;, body:String(a[a.length-1]||&quot;&quot;)&#125;); &#125;catch(_)&#123; &#125; return OF.apply(this, arguments); &#125;</span><br><span class="hljs-string">  F.prototype = OF.prototype; globalThis.Function = F;</span><br><span class="hljs-string">&#125;)();</span><br><span class="hljs-string">&#x27;&#x27;&#x27;</span>)<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">handler</span>(<span class="hljs-params">url, method</span>):<br>    <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;cdn-cgi/trace&quot;</span> <span class="hljs-keyword">in</span> url:<br>        <span class="hljs-keyword">return</span> (<span class="hljs-number">200</span>, <span class="hljs-string">&quot;fl=1a\nh=www.chewy.com\nip=1.2.3.4\nts=%.3f\nvisit_scheme=https\nuag=M\ncolo=LAX\nhttp=http/2\nloc=US\ntls=TLSv1.3\nsni=plaintext\nwarp=off\ngateway=off\nkex=X25519\n&quot;</span> % time.time())<br>    <span class="hljs-keyword">return</span> (<span class="hljs-number">200</span>, <span class="hljs-string">&quot;&quot;</span>)<br><br>ctx.set_network_handler(handler)<br>ctx.add_resource(ips_url, ips)<br><span class="hljs-keyword">try</span>: ctx.page_load(html, base_url=meta[<span class="hljs-string">&quot;home&quot;</span>])<br><span class="hljs-keyword">except</span> Exception: <span class="hljs-keyword">pass</span><br><span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">8</span>):<br>    <span class="hljs-keyword">try</span>: ctx.eval_promise(<span class="hljs-string">&quot;new Promise(function(r)&#123;setTimeout(r,25);&#125;)&quot;</span>, max_ticks=<span class="hljs-number">4000</span>)<br>    <span class="hljs-keyword">except</span> Exception: <span class="hljs-keyword">pass</span><br><br>cap = json.loads(ctx.<span class="hljs-built_in">eval</span>(<span class="hljs-string">&quot;JSON.stringify(globalThis.__cap)&quot;</span>))<br>ctx.close()<br><br>OPCODE_RE = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&#x27;^return function\(n,e,a,v,i,r\)\&#123;&#x27;</span>)<br>opcodes, probes, other = [], [], []<br><span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> cap:<br>    b = c[<span class="hljs-string">&quot;body&quot;</span>]<br>    <span class="hljs-keyword">if</span> OPCODE_RE.<span class="hljs-keyword">match</span>(b): opcodes.append(b)<br>    <span class="hljs-keyword">elif</span> <span class="hljs-built_in">any</span>(k <span class="hljs-keyword">in</span> b <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;extends Function.toString&quot;</span>,<span class="hljs-string">&quot;extends JSON.stringify&quot;</span>,<span class="hljs-string">&quot;permissions.query&quot;</span>,<span class="hljs-string">&quot;null[0]()&quot;</span>,<span class="hljs-string">&quot;srcdoc&quot;</span>)): probes.append(b)<br>    <span class="hljs-keyword">else</span>: other.append(b)<br><br><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;total=%d | opcodes=%d | probes=%d | other=%d&quot;</span> % (<span class="hljs-built_in">len</span>(cap), <span class="hljs-built_in">len</span>(opcodes), <span class="hljs-built_in">len</span>(probes), <span class="hljs-built_in">len</span>(other)))<br><span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> probes: <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  probe:&quot;</span>, p.replace(<span class="hljs-string">&quot;\n&quot;</span>,<span class="hljs-string">&quot; &quot;</span>)[:<span class="hljs-number">160</span>])<br><span class="hljs-keyword">for</span> o <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(other, key=<span class="hljs-built_in">len</span>, reverse=<span class="hljs-literal">True</span>)[:<span class="hljs-number">2</span>]:<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;  ---- signer len=%d ----\n%s&quot;</span> % (<span class="hljs-built_in">len</span>(o), o[:<span class="hljs-number">1200</span>]))<br></code></pre></td></tr></table></figure>
+
+<h2 id="附录-B-pyv8c-native-层抓-tl-复现脚本"><a href="#附录-B-pyv8c-native-层抓-tl-复现脚本" class="headerlink" title="附录 B:pyv8c native 层抓 &#x2F;tl 复现脚本"></a>附录 B:pyv8c native 层抓 &#x2F;tl 复现脚本</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-string">&quot;&quot;&quot;Kasada live /tl —— pyv8c native 层抓包(monkeypatch curl_cffi transport)。&quot;&quot;&quot;</span><br><span class="hljs-keyword">import</span> os, json, time<br>os.environ.setdefault(<span class="hljs-string">&quot;LOGURU_LEVEL&quot;</span>, <span class="hljs-string">&quot;ERROR&quot;</span>)<br><span class="hljs-keyword">try</span>:<br>    <span class="hljs-keyword">from</span> loguru <span class="hljs-keyword">import</span> logger; logger.remove()<br><span class="hljs-keyword">except</span> Exception: <span class="hljs-keyword">pass</span><br><br><span class="hljs-keyword">from</span> pyv8c.network.curl_cffi <span class="hljs-keyword">import</span> CurlCffiTransport<br>CAP = []<br>_orig = CurlCffiTransport._single_call<br><span class="hljs-keyword">async</span> <span class="hljs-keyword">def</span> <span class="hljs-title function_">_patched</span>(<span class="hljs-params">self, request</span>):<br>    resp = <span class="hljs-keyword">await</span> _orig(<span class="hljs-variable language_">self</span>, request)<br>    <span class="hljs-keyword">try</span>:<br>        body = request.body<br>        body_s = body.decode(<span class="hljs-string">&quot;latin1&quot;</span>) <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(body,(<span class="hljs-built_in">bytes</span>,<span class="hljs-built_in">bytearray</span>)) <span class="hljs-keyword">else</span> (body <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(body,<span class="hljs-built_in">str</span>) <span class="hljs-keyword">else</span> <span class="hljs-literal">None</span>)<br>        CAP.append(&#123;<span class="hljs-string">&quot;url&quot;</span>:<span class="hljs-built_in">str</span>(request.url), <span class="hljs-string">&quot;method&quot;</span>:<span class="hljs-built_in">str</span>(request.method).upper(),<br>                    <span class="hljs-string">&quot;req_headers&quot;</span>:&#123;<span class="hljs-built_in">str</span>(k):<span class="hljs-built_in">str</span>(v) <span class="hljs-keyword">for</span> k,v <span class="hljs-keyword">in</span> <span class="hljs-built_in">dict</span>(request.headers <span class="hljs-keyword">or</span> &#123;&#125;).items()&#125;,<br>                    <span class="hljs-string">&quot;body_len&quot;</span>:<span class="hljs-built_in">len</span>(body) <span class="hljs-keyword">if</span> body <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>,<br>                    <span class="hljs-string">&quot;status&quot;</span>:<span class="hljs-built_in">getattr</span>(resp,<span class="hljs-string">&quot;status&quot;</span>,<span class="hljs-literal">None</span>), <span class="hljs-string">&quot;resp_headers&quot;</span>:<span class="hljs-built_in">getattr</span>(resp,<span class="hljs-string">&quot;headers&quot;</span>,&#123;&#125;) <span class="hljs-keyword">or</span> &#123;&#125;&#125;)<br>    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e: CAP.append(&#123;<span class="hljs-string">&quot;err&quot;</span>:<span class="hljs-built_in">repr</span>(e)[:<span class="hljs-number">120</span>]&#125;)<br>    <span class="hljs-keyword">return</span> resp<br>CurlCffiTransport._single_call = _patched<br><br><span class="hljs-keyword">from</span> pyv8c.sync_api <span class="hljs-keyword">import</span> Browser<br>HOME = <span class="hljs-string">&quot;https://www.chewy.com/&quot;</span><br>br = Browser(real_network=<span class="hljs-literal">True</span>, http_options=&#123;<span class="hljs-string">&quot;impersonate&quot;</span>:<span class="hljs-string">&quot;chrome&quot;</span>&#125;, proxy=<span class="hljs-literal">None</span>)<br>br.__enter__()                               <span class="hljs-comment"># pyv8c 线程亲和:必须 __enter__</span><br>prof = br.new_profile().__enter__()<br>page = prof.new_page().__enter__()<br><span class="hljs-keyword">try</span>: page.goto(HOME, timeout=<span class="hljs-number">35</span>, wait_until=<span class="hljs-string">&quot;domcontentloaded&quot;</span>)<br><span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e: <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;goto:&quot;</span>, <span class="hljs-built_in">repr</span>(e)[:<span class="hljs-number">100</span>])<br><span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>):<br>    <span class="hljs-keyword">try</span>: page.run_until_idle(timeout=<span class="hljs-number">3</span>)<br>    <span class="hljs-keyword">except</span> Exception: <span class="hljs-keyword">pass</span><br>    time.sleep(<span class="hljs-number">0.3</span>)<br>r = page.net.get(HOME, timeout=<span class="hljs-number">30</span>); <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;re-GET home:&quot;</span>, r.status, <span class="hljs-built_in">len</span>(r.text))<br><br><span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> CAP:<br>    <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;err&quot;</span> <span class="hljs-keyword">in</span> c: <span class="hljs-keyword">continue</span><br>    is_tl = <span class="hljs-string">&quot;/tl&quot;</span> <span class="hljs-keyword">in</span> c[<span class="hljs-string">&quot;url&quot;</span>] <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;kpsdk&quot;</span> <span class="hljs-keyword">in</span> json.dumps(c[<span class="hljs-string">&quot;req_headers&quot;</span>]).lower()<br>    <span class="hljs-built_in">print</span>((<span class="hljs-string">&quot;%s [%s %s] %s&quot;</span> % (<span class="hljs-string">&quot;&gt;&gt;&quot;</span> <span class="hljs-keyword">if</span> is_tl <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;  &quot;</span>, c[<span class="hljs-string">&quot;method&quot;</span>], c[<span class="hljs-string">&quot;status&quot;</span>], c[<span class="hljs-string">&quot;url&quot;</span>][:<span class="hljs-number">90</span>])))<br>    <span class="hljs-keyword">for</span> k,v <span class="hljs-keyword">in</span> c[<span class="hljs-string">&quot;req_headers&quot;</span>].items():<br>        <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;kpsdk&quot;</span> <span class="hljs-keyword">in</span> k.lower(): <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   REQ&quot;</span>, k, <span class="hljs-string">&quot;=&quot;</span>, v[:<span class="hljs-number">40</span>]+<span class="hljs-string">&quot;…&quot;</span>)<br>    <span class="hljs-keyword">if</span> c[<span class="hljs-string">&quot;body_len&quot;</span>]: <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   REQ body:&quot;</span>, c[<span class="hljs-string">&quot;body_len&quot;</span>], <span class="hljs-string">&quot;bytes&quot;</span>, <span class="hljs-string">&quot;[XTEA sensor]&quot;</span> <span class="hljs-keyword">if</span> is_tl <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span>)<br>    <span class="hljs-keyword">for</span> k,v <span class="hljs-keyword">in</span> c[<span class="hljs-string">&quot;resp_headers&quot;</span>].items():<br>        <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;kpsdk&quot;</span> <span class="hljs-keyword">in</span> k.lower() <span class="hljs-keyword">or</span> k==<span class="hljs-string">&quot;set-cookie&quot;</span>:<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   RESP&quot;</span>, k, <span class="hljs-string">&quot;:&quot;</span>, (v <span class="hljs-keyword">if</span> <span class="hljs-built_in">isinstance</span>(v,<span class="hljs-built_in">str</span>) <span class="hljs-keyword">else</span> <span class="hljs-string">&quot; ;; &quot;</span>.join(v))[:<span class="hljs-number">110</span>])<br>br.close()<br></code></pre></td></tr></table></figure>
+
+              
+            </div>
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%AE%89%E5%85%A8/">#安全</a>
+      
+        <a href="/tags/Kasada/">#Kasada</a>
+      
+        <a href="/tags/JS%E9%80%86%E5%90%91/">#JS逆向</a>
+      
+        <a href="/tags/%E8%A1%A5%E7%8E%AF%E5%A2%83/">#补环境</a>
+      
+        <a href="/tags/VMP/">#VMP</a>
+      
+        <a href="/tags/XTEA/">#XTEA</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl</div>
+      <div>https://kingjem.github.io/2026/12/10/Kasada客户端VM逆向-ming离线拆解与pyv8c抓tl/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ruhai</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月10日</div>
+        </div>
+      
+      
+      <div class="license-meta-item">
+        <div>许可协议</div>
+        <div>
+          
+            
+            
+              <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+              <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                <i class="iconfont icon-by"></i>
+              </span>
+              </a>
+            
+          
+        </div>
+      </div>
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/12/ImmortalWrt-%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C%E5%85%A8%E9%93%BE%E8%B7%AF%E4%BC%98%E5%8C%96%E4%B8%8E%E6%8E%92%E9%9A%9C%E5%AE%9E%E5%BD%95/" title="家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/09/DankAttn-M4-Pro-%E5%AE%9E%E6%B5%8B/" title="DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码">
+                        <span class="hidden-mobile">DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> <br> <a href="https://github.com/KingJem" target="_blank" rel="noopener"><span>github.com/KingJem</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.0/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      headingSelector : CONFIG.toc.headingSelector || 'h1,h2,h3,h4,h5,h6',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      collapseDepth   : CONFIG.toc.collapseDepth || 0,
+      scrollSmooth    : true,
+      headingsOffset  : -boardTop
+    });
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+  });
+</script>
+
+
+  <script>
+  (function() {
+    var enableLang = CONFIG.code_language.enable && CONFIG.code_language.default;
+    var enableCopy = CONFIG.copy_btn;
+    if (!enableLang && !enableCopy) {
+      return;
+    }
+
+    function getBgClass(ele) {
+      return Fluid.utils.getBackgroundLightness(ele) >= 0 ? 'code-widget-light' : 'code-widget-dark';
+    }
+
+    var copyTmpl = '';
+    copyTmpl += '<div class="code-widget">';
+    copyTmpl += 'LANG';
+    copyTmpl += '</div>';
+    jQuery('.markdown-body pre').each(function() {
+      var $pre = jQuery(this);
+      if ($pre.find('code.mermaid').length > 0) {
+        return;
+      }
+      if ($pre.find('span.line').length > 0) {
+        return;
+      }
+
+      var lang = '';
+
+      if (enableLang) {
+        lang = CONFIG.code_language.default;
+        if ($pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2 && $pre.children().hasClass('hljs')) {
+          lang = $pre[0].children[0].classList[1];
+        } else if ($pre[0].getAttribute('data-language')) {
+          lang = $pre[0].getAttribute('data-language');
+        } else if ($pre.parent().hasClass('sourceCode') && $pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2) {
+          lang = $pre[0].children[0].classList[1];
+          $pre.parent().addClass('code-wrapper');
+        } else if ($pre.parent().hasClass('markdown-body') && $pre[0].classList.length === 0) {
+          $pre.wrap('<div class="code-wrapper"></div>');
+        }
+        lang = lang.toUpperCase().replace('NONE', CONFIG.code_language.default);
+      }
+      $pre.append(copyTmpl.replace('LANG', lang).replace('code-widget">',
+        getBgClass($pre[0]) + (enableCopy ? ' code-widget copy-btn" data-clipboard-snippet><i class="iconfont icon-copy"></i>' : ' code-widget">')));
+
+      if (enableCopy) {
+        Fluid.utils.createScript('https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js', function() {
+          var clipboard = new window.ClipboardJS('.copy-btn', {
+            target: function(trigger) {
+              var nodes = trigger.parentNode.childNodes;
+              for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].tagName === 'CODE') {
+                  return nodes[i];
+                }
+              }
+            }
+          });
+          clipboard.on('success', function(e) {
+            e.clearSelection();
+            e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-copy', 'icon-success');
+            setTimeout(function() {
+              e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-success', 'icon-copy');
+            }, 2000);
+          });
+        });
+      }
+    });
+  })();
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

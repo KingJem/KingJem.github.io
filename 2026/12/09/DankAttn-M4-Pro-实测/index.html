@@ -1,0 +1,841 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ruhai">
+  <meta name="keywords" content="python go java Android js">
+  
+    <meta name="description" content="在 48GB M4 Pro 上安装 Metal 4 自研推理引擎 DankAttn，分别跑 Inkling-2-Mini 和 Qwen4-35B-A3B 官方 pack，两套引擎都输出乱码。本文记录环境、运行参数、现象，并与原作者的 M5 测试环境逐项对比。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码">
+<meta property="og:url" content="https://kingjem.github.io/2026/12/09/DankAttn-M4-Pro-%E5%AE%9E%E6%B5%8B/index.html">
+<meta property="og:site_name" content="Ruhai&#39;s blogs">
+<meta property="og:description" content="在 48GB M4 Pro 上安装 Metal 4 自研推理引擎 DankAttn，分别跑 Inkling-2-Mini 和 Qwen4-35B-A3B 官方 pack，两套引擎都输出乱码。本文记录环境、运行参数、现象，并与原作者的 M5 测试环境逐项对比。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-09T09:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T05:59:48.742Z">
+<meta property="article:author" content="Ruhai">
+<meta property="article:tag" content="Apple Silicon">
+<meta property="article:tag" content="DankAttn">
+<meta property="article:tag" content="Inkling">
+<meta property="article:tag" content="Metal 4">
+<meta property="article:tag" content="Qwen4">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="本地推理">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码 - Ruhai&#39;s blogs</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"kingjem.github.io","root":"/","version":"1.8.14","typing":{"enable":true,"typeSpeed":50,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-09 17:40" pubdate>
+          2026年12月9日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          25 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码</h1>
+            
+              <p class="note note-info">
+                
+                  
+                    本文最后更新于：2026年12月12日 下午
+                  
+                
+              </p>
+            
+            <div class="markdown-body">
+              
+              <h1 id="DankAttn-在-M4-Pro-上实测：能跑、很快，但全是乱码"><a href="#DankAttn-在-M4-Pro-上实测：能跑、很快，但全是乱码" class="headerlink" title="DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码"></a>DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码</h1><p><a target="_blank" rel="noopener" href="https://github.com/Dankpaws/DankAttn">DankAttn</a> 是一个用 Objective-C++ 和 Metal Shading Language 从零写的 Apple Silicon 推理引擎，自带 OpenAI 兼容接口，官方宣称在 M5 Ultra 上 Qwen4-35B-A3B 投机解码能到 237.8 tok&#x2F;s。</p>
+<p>我在自己的 48GB M4 Pro 上装了一遍，结论先放前面：</p>
+<p><strong>Qwen4 和 Inkling 两套引擎都能编译、能加载、能跑出速度，但输出全是乱码。</strong> 引擎自带的 smoke 自检也不通过，所以问题出在计算内核，不在 HTTP 前端。目前 DankAttn 在 M4 上不可用。</p>
+<span id="more"></span>
+
+<h2 id="一、测试环境-vs-原作者"><a href="#一、测试环境-vs-原作者" class="headerlink" title="一、测试环境 vs 原作者"></a>一、测试环境 vs 原作者</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本机</th>
+<th>原作者</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>芯片</td>
+<td>Apple M4 Pro，20 核 GPU（Apple9 GPU 家族，GPU 内没有神经加速器）</td>
+<td>M5 Ultra Mac Studio + 丐版 M5 MacBook Pro（Apple10，GPU 带神经加速器，matmul2d 有硬件加速）</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>48 GB</td>
+<td>96 GB（Studio）&#x2F; 32 GB（MBP）</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>26.5.2 (25F84)</td>
+<td>27.0 &#x2F; 27.0.1</td>
+</tr>
+<tr>
+<td>SDK &#x2F; 编译器</td>
+<td>MacOSX SDK 26.5，Apple clang 21.0.0</td>
+<td>未写明（macOS 27 配套）</td>
+</tr>
+<tr>
+<td>Metal</td>
+<td>Metal 4，shader 运行时编译（<code>newLibraryWithSource</code>，<code>MTLLanguageVersion4_0</code>）</td>
+<td>同样运行时编译</td>
+</tr>
+<tr>
+<td><code>iogpu.wired_limit_mb</code></td>
+<td>0（系统默认）</td>
+<td>MBP 也是 0</td>
+</tr>
+<tr>
+<td>DankAttn 版本</td>
+<td>v2026.12.08 (c63ef61)，官方 install.sh 安装</td>
+<td>Qwen4 数据来自 v2026.12.05</td>
+</tr>
+<tr>
+<td>编译参数</td>
+<td>build.sh 默认：<code>-std=c++20 -fobjc-arc -O2</code></td>
+<td>相同（同一份脚本）</td>
+</tr>
+<tr>
+<td>Python 前端</td>
+<td>3.14.2，requirements.lock 自检通过</td>
+<td>3.11+</td>
+</tr>
+</tbody></table>
+<p>几个关键点：</p>
+<ul>
+<li>内核大量使用 MetalPerformancePrimitives 的 <code>mpp::tensor_ops::matmul2d</code>（14 个 .metal 文件）。在 M5 上它走 GPU 神经加速器；M4 没有这块硬件，只能走另一条执行路径。作者文档原话是 <em>“Other Apple Silicon chips with Metal 4 support should work”</em>，但只在 M5 上验证过。</li>
+<li>内核调优表（<code>split_tab</code> 等）都是在 M5 Ultra 上测的，丐版 M5 另有一套默认值。M4 Pro 没有专门适配。</li>
+<li>作者自己也记录过：丐版 M5 在 macOS 27.0 上，attention 内核一处逻辑等价的改写就算错了。说明这套内核对系统和编译器版本相当敏感。</li>
+</ul>
+<h2 id="二、安装与运行参数"><a href="#二、安装与运行参数" class="headerlink" title="二、安装与运行参数"></a>二、安装与运行参数</h2><p>安装很顺利，几秒就编译完四个引擎（Qwen4 &#x2F; Inkling &#x2F; Hy4 &#x2F; ERNIE）：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs shell">curl -fsSL https://raw.githubusercontent.com/Dankpaws/DankAttn/main/install.sh | sh<br>dankattn doctor<br>dankattn pull inkling2<br>dankattn pull qwen4-35b<br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<p>踩坑：<code>dankattn pull</code> 下大文件时 HF 的 xet 传输报过 <code>CAS Client Error ... error decoding response body</code>，加 <code>HF_HUB_DISABLE_XET=1</code> 重跑即可续传。</p>
+</blockquote>
+<p>下面的参数都是 48GB 自动选的档位，没有手动改。</p>
+<p><strong>Inkling-2-Mini</strong>（<code>pack-inkling2-mini-w8</code>，20.09 GB 映射，专家保持原生 NVFP4&#x2F;MXFP8）</p>
+<ul>
+<li>启动：<code>dankattn serve inkling2 start</code>（端口 8342）</li>
+<li>48GB 档：<code>cap=131072</code>，4 lanes（主通道 128K + 3 条 16K 侧通道），<code>kv8=1</code>，drafter&#x3D;dflash2，DSpark 开，GPU 状态 7.80 GB</li>
+<li>作者 32GB MBP 档是 1 lane，96GB 档是 8 lanes</li>
+<li>自检：<code>INK_CAP=8192 ./build/dankattn-inkling2 &lt;pack&gt; smoke</code>，<code>DANKATTN_MTL4=1</code> 和 <code>0</code> 各跑一次</li>
+</ul>
+<p><strong>Qwen4-35B-A3B</strong>（<code>pack-qwen4-35b-w4g64-cal</code>，21.7 GB 映射 + 11.9 GiB SSD n-gram 表）</p>
+<ul>
+<li>启动：<code>dankattn serve qwen4-35b start</code>（端口 8344）</li>
+<li>48GB 落进 “32GB 档”：<code>cap=65536</code>，1 个会话槽，<code>kv8=1</code>，MTP 开，DFlash2 overlay（5 层，B&#x3D;8，W&#x3D;2048），加载 22.3s</li>
+<li>作者测试档：M5 Ultra 96GB，1M 上下文 + 4×32K lanes</li>
+<li>请求：<code>temperature=0</code>，<code>enable_thinking=false</code></li>
+</ul>
+<h2 id="三、现象"><a href="#三、现象" class="headerlink" title="三、现象"></a>三、现象</h2><p><strong>Inkling smoke 自检</strong>：输入 5 个 token，预期下一个是 152717（<code>&quot; Paris&quot;</code>），实际是 68079（logit 20.775），之后 32 个 token 全是 0：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">prefill</span> <span class="hljs-number">5</span> tok: <span class="hljs-number">95</span>.<span class="hljs-number">75</span> ms GPU, next_tok=<span class="hljs-number">68079</span> (expected <span class="hljs-number">152717</span>=&#x27; Paris&#x27;)<br><span class="hljs-attribute">gen</span> <span class="hljs-number">32</span> tokens: <span class="hljs-number">68079</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span> ...<br><span class="hljs-attribute">decode</span> <span class="hljs-number">32</span> tok: <span class="hljs-number">32</span>.<span class="hljs-number">35</span> ms/tok GPU (<span class="hljs-number">30</span>.<span class="hljs-number">9</span> tok/s)<br></code></pre></td></tr></table></figure>
+
+<p>开关 Metal 4 命令编码（<code>DANKATTN_MTL4=0/1</code>），错误结果完全一样，连 logit 数值都一样。</p>
+<p><strong>Inkling API</strong>：问“用一句话介绍北京”，返回 80 个 <code>!</code>（就是 token 0）。投机解码每轮恒定 1.99 token，表面上约 36 tok&#x2F;s——但这是在高速输出无效 token，没有意义。</p>
+<p><strong>Qwen4 API</strong>：中英文提问都返回多语言随机词拼接：</p>
+<figure class="highlight 1c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs 1c">Page五个 sevenawali in活了 —<span class="hljs-string">&quot;):等的 Six@dynamic coaching–and讨叭 ...</span><br></code></pre></td></tr></table></figure>
+
+<p>两个模型、两套不同的引擎同时出错，最可能的是它们共用的 <code>mm2</code> &#x2F; <code>matmul2d</code> 量化矩阵乘内核在 Apple9 GPU 上算出了错误结果。</p>
+<h2 id="四、还没试的排查方向"><a href="#四、还没试的排查方向" class="headerlink" title="四、还没试的排查方向"></a>四、还没试的排查方向</h2><ol>
+<li>跑 <code>vtest</code>，看 M&#x3D;1 和多行 verify 的结果是否一致。</li>
+<li>关掉 M5 专属调优：<code>INK_SPLIT_TAB=0</code>、<code>INK_FUSE=0</code> 等，看结果会不会变。</li>
+<li>装离线 Metal Toolchain（<code>xcodebuild -downloadComponent MetalToolchain</code>），看编译器是否有警告。</li>
+</ol>
+<h2 id="五、结论"><a href="#五、结论" class="headerlink" title="五、结论"></a>五、结论</h2><ul>
+<li>DankAttn 在 M4 Pro &#x2F; macOS 26.5 上目前不可用，等作者支持 M5 以外的芯片再看。</li>
+<li>测新引擎时，<strong>先跑自检或一句话的正确性检查，再测速度</strong>。乱码状态下的 tok&#x2F;s 毫无参考价值。</li>
+<li>即使能跑，它也只吃自家 pack，没有去审查版本；我的主力依旧是 Splash + 去审查 Qwen4-35B（代码 124 tok&#x2F;s、长文 170 tok&#x2F;s）。</li>
+</ul>
+<p>测试完已删除引擎和两个模型包（共约 52GB）。</p>
+
+              
+            </div>
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B/" class="category-chain-item">本地大模型</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">#大模型</a>
+      
+        <a href="/tags/%E6%9C%AC%E5%9C%B0%E6%8E%A8%E7%90%86/">#本地推理</a>
+      
+        <a href="/tags/Qwen4/">#Qwen4</a>
+      
+        <a href="/tags/Apple-Silicon/">#Apple Silicon</a>
+      
+        <a href="/tags/DankAttn/">#DankAttn</a>
+      
+        <a href="/tags/Metal-4/">#Metal 4</a>
+      
+        <a href="/tags/Inkling/">#Inkling</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码</div>
+      <div>https://kingjem.github.io/2026/12/09/DankAttn-M4-Pro-实测/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ruhai</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月9日</div>
+        </div>
+      
+      
+      <div class="license-meta-item">
+        <div>许可协议</div>
+        <div>
+          
+            
+            
+              <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+              <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                <i class="iconfont icon-by"></i>
+              </span>
+              </a>
+            
+          
+        </div>
+      </div>
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/10/Kasada%E5%AE%A2%E6%88%B7%E7%AB%AFVM%E9%80%86%E5%90%91-ming%E7%A6%BB%E7%BA%BF%E6%8B%86%E8%A7%A3%E4%B8%8Epyv8c%E6%8A%93tl/" title="拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">拆解 Kasada 的客户端 VM:ming_iv8_rs 离线逆向 × pyv8c 抓 live /tl</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/08/48GB-M4-Pro-%E6%9C%AC%E5%9C%B0%E8%B7%91%E5%8E%BB%E5%AE%A1%E6%9F%A5-Qwen4-35B-strata-vs-oMLX-vs-Splash-%E5%AE%9E%E6%B5%8B/" title="48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测">
+                        <span class="hidden-mobile">48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> <br> <a href="https://github.com/KingJem" target="_blank" rel="noopener"><span>github.com/KingJem</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.0/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      headingSelector : CONFIG.toc.headingSelector || 'h1,h2,h3,h4,h5,h6',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      collapseDepth   : CONFIG.toc.collapseDepth || 0,
+      scrollSmooth    : true,
+      headingsOffset  : -boardTop
+    });
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+  });
+</script>
+
+
+  <script>
+  (function() {
+    var enableLang = CONFIG.code_language.enable && CONFIG.code_language.default;
+    var enableCopy = CONFIG.copy_btn;
+    if (!enableLang && !enableCopy) {
+      return;
+    }
+
+    function getBgClass(ele) {
+      return Fluid.utils.getBackgroundLightness(ele) >= 0 ? 'code-widget-light' : 'code-widget-dark';
+    }
+
+    var copyTmpl = '';
+    copyTmpl += '<div class="code-widget">';
+    copyTmpl += 'LANG';
+    copyTmpl += '</div>';
+    jQuery('.markdown-body pre').each(function() {
+      var $pre = jQuery(this);
+      if ($pre.find('code.mermaid').length > 0) {
+        return;
+      }
+      if ($pre.find('span.line').length > 0) {
+        return;
+      }
+
+      var lang = '';
+
+      if (enableLang) {
+        lang = CONFIG.code_language.default;
+        if ($pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2 && $pre.children().hasClass('hljs')) {
+          lang = $pre[0].children[0].classList[1];
+        } else if ($pre[0].getAttribute('data-language')) {
+          lang = $pre[0].getAttribute('data-language');
+        } else if ($pre.parent().hasClass('sourceCode') && $pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2) {
+          lang = $pre[0].children[0].classList[1];
+          $pre.parent().addClass('code-wrapper');
+        } else if ($pre.parent().hasClass('markdown-body') && $pre[0].classList.length === 0) {
+          $pre.wrap('<div class="code-wrapper"></div>');
+        }
+        lang = lang.toUpperCase().replace('NONE', CONFIG.code_language.default);
+      }
+      $pre.append(copyTmpl.replace('LANG', lang).replace('code-widget">',
+        getBgClass($pre[0]) + (enableCopy ? ' code-widget copy-btn" data-clipboard-snippet><i class="iconfont icon-copy"></i>' : ' code-widget">')));
+
+      if (enableCopy) {
+        Fluid.utils.createScript('https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js', function() {
+          var clipboard = new window.ClipboardJS('.copy-btn', {
+            target: function(trigger) {
+              var nodes = trigger.parentNode.childNodes;
+              for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].tagName === 'CODE') {
+                  return nodes[i];
+                }
+              }
+            }
+          });
+          clipboard.on('success', function(e) {
+            e.clearSelection();
+            e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-copy', 'icon-success');
+            setTimeout(function() {
+              e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-success', 'icon-copy');
+            }, 2000);
+          });
+        });
+      }
+    });
+  })();
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

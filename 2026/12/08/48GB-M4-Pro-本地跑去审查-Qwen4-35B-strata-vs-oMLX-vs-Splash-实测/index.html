@@ -1,0 +1,907 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ruhai">
+  <meta name="keywords" content="python go java Android js">
+  
+    <meta name="description" content="在 M4 Pro 48GB 统一内存上实测去审查版 Qwen4-35B-A3B，对比 strata(GGUF)、oMLX(MLX)、Splash(DFlash2 投机解码) 三个推理后端的解码速度、MoE 卸载、内存占用与上下文扩展能力。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测">
+<meta property="og:url" content="https://kingjem.github.io/2026/12/08/48GB-M4-Pro-%E6%9C%AC%E5%9C%B0%E8%B7%91%E5%8E%BB%E5%AE%A1%E6%9F%A5-Qwen4-35B-strata-vs-oMLX-vs-Splash-%E5%AE%9E%E6%B5%8B/index.html">
+<meta property="og:site_name" content="Ruhai&#39;s blogs">
+<meta property="og:description" content="在 M4 Pro 48GB 统一内存上实测去审查版 Qwen4-35B-A3B，对比 strata(GGUF)、oMLX(MLX)、Splash(DFlash2 投机解码) 三个推理后端的解码速度、MoE 卸载、内存占用与上下文扩展能力。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-08T13:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T05:59:48.741Z">
+<meta property="article:author" content="Ruhai">
+<meta property="article:tag" content="Apple Silicon">
+<meta property="article:tag" content="DFlash2">
+<meta property="article:tag" content="MLX">
+<meta property="article:tag" content="Qwen4">
+<meta property="article:tag" content="Splash">
+<meta property="article:tag" content="strata">
+<meta property="article:tag" content="去审查">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="本地推理">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测 - Ruhai&#39;s blogs</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"kingjem.github.io","root":"/","version":"1.8.14","typing":{"enable":true,"typeSpeed":50,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-08 21:40" pubdate>
+          2026年12月8日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          5.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          47 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测</h1>
+            
+              <p class="note note-info">
+                
+                  
+                    本文最后更新于：2026年12月12日 下午
+                  
+                
+              </p>
+            
+            <div class="markdown-body">
+              
+              <h1 id="48GB-M4-Pro-本地跑去审查-Qwen4-35B：strata-vs-oMLX-vs-Splash-全维度实测"><a href="#48GB-M4-Pro-本地跑去审查-Qwen4-35B：strata-vs-oMLX-vs-Splash-全维度实测" class="headerlink" title="48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测"></a>48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测</h1><h2 id="背景"><a href="#背景" class="headerlink" title="背景"></a>背景</h2><p>想在本地 48GB 内存的 M4 Pro 上跑一个**去审查（uncensored）**的 Qwen4-35B-A3B，同时希望上下文尽可能大。实测了三个推理后端：</p>
+<ul>
+<li><strong>strata</strong>：GGUF 引擎，Metal 后端，自带 MoE 专家缓存 &#x2F; PLE 表按需读取</li>
+<li><strong>oMLX</strong>：MLX 框架（Apple 官方，专为 Apple Silicon 优化），自带 MoE expert offload + KV 量化</li>
+<li><strong>Splash</strong>：Apple Silicon 专用引擎，内置 <strong>DFlash2 投机解码</strong> + PLE SSD streaming，自动内存规划</li>
+</ul>
+<p>本文记录三个后端在解码速度、MoE 卸载、内存占用、上下文扩展四个维度的完整实测数据。</p>
+<h2 id="硬件与模型"><a href="#硬件与模型" class="headerlink" title="硬件与模型"></a>硬件与模型</h2><ul>
+<li>机器：MacBook Pro，Apple M4 Pro，48GB 统一内存，macOS 26.5.2</li>
+<li>模型：去审查版 Qwen4-35B-A3B（MoE，35B 参数 &#x2F; 3B 激活）<ul>
+<li>strata 用：<code>miaomiao1233/Qwen4-35B-A3B-Uncensored-Q8-GGUF</code> 的 UD-Q4_K_XL（GGUF）</li>
+<li>oMLX 用：<code>Chungulus/Qwen4-35B-A3B-Uncensored-MLX-oQ4e-MTP</code>（MLX，带 MTP 草稿层）</li>
+<li>Splash 用：<code>AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit</code>（MLX 4bit）+ <code>RadixArk/Qwen4-35B-A3B-DFlash2</code>（drafter）</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>三个模型基础架构相同、都是去审查 edit，但量化格式与投机解码方式不同（GGUF &#x2F; MLX-MTP &#x2F; MLX-DFlash2），因此下文速度差异混合了”后端引擎 + 量化格式 + 投机解码”多个变量。</p>
+</blockquote>
+<h2 id="基准速度（decode-prefill）"><a href="#基准速度（decode-prefill）" class="headerlink" title="基准速度（decode &#x2F; prefill）"></a>基准速度（decode &#x2F; prefill）</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs text">后端                      decode       prefill(2k)   投机解码<br>──────────────────────────────────────────────────────────<br>strata UD                 57.3 tok/s   403 tok/s     suffix draft<br>oMLX (关思考, 无 offload)   86.5 tok/s   891 tok/s     MTP 草稿层<br>Splash (默认配置)          79.4 tok/s   747~846 tok/s  DFlash2<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li>oMLX 无 offload 的 86.5 tok&#x2F;s 是 decode 上限，但代价是 32K~64K 上下文封顶（见下）。</li>
+<li>Splash 的 79.4 tok&#x2F;s 已经接近 oMLX 无 offload 的水平，但上下文能开到 1M。</li>
+</ul>
+<h2 id="MoE-卸载（offload-streaming）对比"><a href="#MoE-卸载（offload-streaming）对比" class="headerlink" title="MoE 卸载（offload &#x2F; streaming）对比"></a>MoE 卸载（offload &#x2F; streaming）对比</h2><p>Qwen4-35B-A3B 是 MoE 模型，专家权重 + PLE 表占了模型体积大头。三个后端都有”不活跃专家&#x2F;表卸载到 SSD”的能力，但实现与效果差异很大：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>decode</th>
+<th>prefill</th>
+<th>wired</th>
+<th>内存 free</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>strata expert-cache&#x3D;64</td>
+<td>58.3 tok&#x2F;s</td>
+<td>138 tok&#x2F;s</td>
+<td>25.8 GB</td>
+<td>43%</td>
+</tr>
+<tr>
+<td>oMLX offload 25% 常驻</td>
+<td>32.7 tok&#x2F;s</td>
+<td>~550</td>
+<td>11.6 GB</td>
+<td>71%</td>
+</tr>
+<tr>
+<td>oMLX offload 50% 常驻</td>
+<td>45.1 tok&#x2F;s</td>
+<td>~550</td>
+<td>15.4 GB</td>
+<td>64%</td>
+</tr>
+<tr>
+<td>oMLX 无 offload</td>
+<td>86.5 tok&#x2F;s</td>
+<td>891</td>
+<td>35.7 GB</td>
+<td>23%</td>
+</tr>
+<tr>
+<td>Splash 默认（PLE 卸 SSD）</td>
+<td>79.4 tok&#x2F;s</td>
+<td>747~846</td>
+<td>32.9 GB</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>关键发现：</p>
+<ul>
+<li><strong>strata 的卸载不彻底</strong>：trunk 权重被 mmap 后访问过的部分仍进内存（RSS 高达 28GB）。</li>
+<li><strong>oMLX 卸载省内存彻底但慢</strong>：专家 + PLE 表都从 SSD 按需读，RSS 仅 6GB，但 decode 掉到 32.7~45 tok&#x2F;s。</li>
+<li><strong>Splash 的策略最聪明</strong>：只把 PLE n-gram 表（11.5GB，长 prompt 索引用，逐 token 生成几乎不访问）卸到 SSD，路由专家（19.2GB）全驻内存，decode 保持 79.4 tok&#x2F;s。</li>
+</ul>
+<h3 id="一个反直觉的结论：内存”更激进”没有收益"><a href="#一个反直觉的结论：内存”更激进”没有收益" class="headerlink" title="一个反直觉的结论：内存”更激进”没有收益"></a>一个反直觉的结论：内存”更激进”没有收益</h3><p>试着把 PLE 表也全拉回内存（<code>--ple-memory off</code>）、或改用 <code>--weights auto</code>，结果都更慢：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>decode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认（PLE 自动卸 SSD）</td>
+<td><strong>79.4 tok&#x2F;s</strong> ✅</td>
+</tr>
+<tr>
+<td>–ple-memory off（PLE 全驻内存）</td>
+<td>77.7 tok&#x2F;s</td>
+</tr>
+<tr>
+<td>–weights auto（投影 Q8_0）</td>
+<td>74.8 tok&#x2F;s</td>
+</tr>
+</tbody></table>
+<p>原因：decode 的瓶颈是 Metal 算 3B 活跃参数，不是内存带宽。路由专家默认已全驻内存；PLE 表对逐 token decode 几乎不访问，卸载才对。强行拉回内存反而挤占更重要的路由专家（19.2→16.4GB）。模型本身是 4bit，<code>--weights auto</code> 的 Q8_0 反而多读字节。</p>
+<h2 id="上下文扩展"><a href="#上下文扩展" class="headerlink" title="上下文扩展"></a>上下文扩展</h2><p>48GB 内存跑 35GB 模型，上下文能开多大是关键问题。实测（227K~432K token 长 prompt）：</p>
+<table>
+<thead>
+<tr>
+<th>后端</th>
+<th>context</th>
+<th>prefill 时间</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>strata</td>
+<td>128K</td>
+<td>187 秒</td>
+<td>慢</td>
+</tr>
+<tr>
+<td>strata</td>
+<td>256K</td>
+<td>442 秒</td>
+<td>SSD 带宽死瓶颈</td>
+</tr>
+<tr>
+<td>oMLX (offload 50% + KV 4bit)</td>
+<td>256K</td>
+<td>8.8 秒</td>
+<td>chunked prefill</td>
+</tr>
+<tr>
+<td>Splash</td>
+<td><strong>1M</strong>（实测 432K 成功）</td>
+<td>578 秒 @ 432K</td>
+<td>747 tok&#x2F;s</td>
+</tr>
+</tbody></table>
+<p>决定性差异在 prefill：</p>
+<ul>
+<li>oMLX 的 chunked prefill 调度让 227K token 的 prefill 只要 8.8 秒（384 tok&#x2F;s）。</li>
+<li>strata 的 mmap 专家逐个读，SSD 带宽成死瓶颈，同样的输入要 442 秒，慢 50 倍。</li>
+<li>Splash 支持到 1M 上下文（模型原生窗口），实测 432K token prefill 578 秒（747 tok&#x2F;s），是三者中上下文上限最高的。</li>
+</ul>
+<h2 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h2><p><strong>Splash（MLX + DFlash2 投机解码 + PLE SSD streaming）是 48GB 机器跑去审查 Qwen4-35B 的最佳方案：</strong></p>
+<ul>
+<li>decode 79.4 tok&#x2F;s —— 接近 oMLX 无 offload 的 86.5，是 oMLX offload(0.5) 45 的 1.8 倍</li>
+<li>prefill 747<del>846 tok&#x2F;s —— 全面快于 oMLX 的 384</del>548</li>
+<li>1M 上下文 —— 比 oMLX 的 256K 多 4 倍</li>
+<li>免费、一条 <code>brew install incoai/tap/splash</code> 装好，默认配置即最优，无需调参</li>
+</ul>
+<p>对比之前的结论（oMLX offload 是最优）已过时：Splash 用 DFlash2 投机解码解决了”offload 掉速”这个 oMLX 的痛点——不牺牲速度也能拿到大上下文。</p>
+<p>经验总结：</p>
+<ol>
+<li>Apple Silicon 上跑大模型，MLX 系后端（oMLX &#x2F; Splash）对 MoE prefill 的调度远优于 GGUF 系（strata）。</li>
+<li>DFlash2 投机解码是 oMLX 内置 MTP 的更强替代，decode 提速显著。</li>
+<li>内存卸载要”聪明地卸”：卸不常访问的 PLE 表、保留常访问的路由专家，而不是粗暴按比例卸载。</li>
+<li>48GB 跑 35B 级 MoE，Splash + DFlash2 让”速度 + 大上下文”第一次可以兼得。</li>
+</ol>
+<h2 id="附：可复用的-Skill-与定时更新脚本"><a href="#附：可复用的-Skill-与定时更新脚本" class="headerlink" title="附：可复用的 Skill 与定时更新脚本"></a>附：可复用的 Skill 与定时更新脚本</h2><h3 id="Skill（local-llm-serving）"><a href="#Skill（local-llm-serving）" class="headerlink" title="Skill（local-llm-serving）"></a>Skill（local-llm-serving）</h3><p>本文的全部实操流程——Splash&#x2F;oMLX&#x2F;strata 三后端的安装、启动、benchmark 方法、内存调参陷阱、模型下载续传——已沉淀为 Hermes 的 <code>local-llm-serving</code> 技能（<code>software-development</code> 分类）：</p>
+<ul>
+<li>触发场景：在这台 Mac 上启动&#x2F;切换本地 LLM 服务、通过 API 调用、或测推理速度时加载。</li>
+<li>涵盖内容：三后端启动命令、DFlash2 drafter 本地加载的坑（<code>--model-dir</code> 时 <code>--draft-model</code> 也必须是本地目录）、PLE 卸载策略、HF 下载卡死的 curl 续传法、benchmark 三测法（decode&#x2F;prefill&#x2F;稳定性）。</li>
+<li>关键结论一句话：<strong>Splash 默认配置即最优，别用 <code>--ple-memory off</code> 或 <code>--weights auto</code> 调内存换速度。</strong></li>
+</ul>
+<h3 id="定时更新脚本"><a href="#定时更新脚本" class="headerlink" title="定时更新脚本"></a>定时更新脚本</h3><p>以下脚本定时测当前 Splash 服务的 decode&#x2F;prefill 速度，追加到 CSV，可配合 cron &#x2F; LaunchAgent 保持本文数据新鲜（Mac 上跑）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-meta">#!/bin/bash</span><br><span class="hljs-comment"># ~/scripts/benchmark_splash.sh —— 定时测 Splash 速度，追加到 CSV</span><br><span class="hljs-comment"># 用法：cron 或 LaunchAgent 定时执行，如 */30 * * * *</span><br>PORT=<span class="hljs-string">&quot;<span class="hljs-variable">$&#123;1:-8000&#125;</span>&quot;</span><br>CSV=<span class="hljs-string">&quot;<span class="hljs-variable">$HOME</span>/0002blog/source/_posts/benchmark_history.csv&quot;</span><br>MODEL=<span class="hljs-string">&quot;AtomicChat/Qwen4-35B-A3B-Uncensored-MLX-AD-4bit&quot;</span><br><br>[ -f <span class="hljs-string">&quot;<span class="hljs-variable">$CSV</span>&quot;</span> ] || <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;timestamp,decode_tok_s,prefill_tok_s&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$CSV</span>&quot;</span><br><br><span class="hljs-comment"># 测 decode：短 prompt 生成 800 token</span><br>DECODE=$(python3 - <span class="hljs-string">&quot;<span class="hljs-variable">$PORT</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$MODEL</span>&quot;</span> &lt;&lt;<span class="hljs-string">&#x27;PY&#x27;</span><br>import sys, json, time, urllib.request<br>port, model = sys.argv[1], sys.argv[2]<br>url = f<span class="hljs-string">&quot;http://127.0.0.1:&#123;port&#125;/v1/chat/completions&quot;</span><br>body = &#123;<span class="hljs-string">&quot;model&quot;</span>: model, <span class="hljs-string">&quot;messages&quot;</span>: [&#123;<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;写一首关于秋天的五言绝句&quot;</span>&#125;],<br>        <span class="hljs-string">&quot;max_tokens&quot;</span>: 800, <span class="hljs-string">&quot;stream&quot;</span>: False&#125;<br>t0 = time.time()<br>d = json.load(urllib.request.urlopen(urllib.request.Request(<br>    url, json.dumps(body).encode(), &#123;<span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>&#125;), <span class="hljs-built_in">timeout</span>=600))<br>dt = time.time() - t0<br>out = d[<span class="hljs-string">&quot;usage&quot;</span>].get(<span class="hljs-string">&quot;completion_tokens&quot;</span>, 0)<br><span class="hljs-built_in">print</span>(f<span class="hljs-string">&quot;&#123;out/dt:.1f&#125;&quot;</span> <span class="hljs-keyword">if</span> dt <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;0&quot;</span>)<br>PY<br>)<br><br><span class="hljs-comment"># 测 prefill：4K 长 prompt</span><br>PREFILL=$(python3 - <span class="hljs-string">&quot;<span class="hljs-variable">$PORT</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$MODEL</span>&quot;</span> &lt;&lt;<span class="hljs-string">&#x27;PY&#x27;</span><br>import sys, json, time, urllib.request<br>port, model = sys.argv[1], sys.argv[2]<br>url = f<span class="hljs-string">&quot;http://127.0.0.1:&#123;port&#125;/v1/chat/completions&quot;</span><br>p = <span class="hljs-string">&quot;人工智能的发展历程可以追溯到上世纪中叶，&quot;</span> * 300<br>body = &#123;<span class="hljs-string">&quot;model&quot;</span>: model, <span class="hljs-string">&quot;messages&quot;</span>: [&#123;<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: p&#125;],<br>        <span class="hljs-string">&quot;max_tokens&quot;</span>: 10, <span class="hljs-string">&quot;stream&quot;</span>: False&#125;<br>t0 = time.time()<br>d = json.load(urllib.request.urlopen(urllib.request.Request(<br>    url, json.dumps(body).encode(), &#123;<span class="hljs-string">&quot;Content-Type&quot;</span>: <span class="hljs-string">&quot;application/json&quot;</span>&#125;), <span class="hljs-built_in">timeout</span>=600))<br>dt = time.time() - t0<br>pin = d[<span class="hljs-string">&quot;usage&quot;</span>].get(<span class="hljs-string">&quot;prompt_tokens&quot;</span>, 0)<br><span class="hljs-built_in">print</span>(f<span class="hljs-string">&quot;&#123;pin/dt:.1f&#125;&quot;</span> <span class="hljs-keyword">if</span> dt <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;0&quot;</span>)<br>PY<br>)<br><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(date &#x27;+%Y-%m-%d %H:%M:%S&#x27;)</span>,<span class="hljs-variable">$DECODE</span>,<span class="hljs-variable">$PREFILL</span>&quot;</span> &gt;&gt; <span class="hljs-string">&quot;<span class="hljs-variable">$CSV</span>&quot;</span><br></code></pre></td></tr></table></figure>
+
+<p>脚本对应的完整流程（安装、启动、内存调参、HF 下载续传）见上文的 <code>local-llm-serving</code> 技能；定时执行由 Mac 上的 LaunchAgent 落地（<code>com.king.benchmark-splash</code>，每 30 分钟）。</p>
+
+              
+            </div>
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B/" class="category-chain-item">本地大模型</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">#大模型</a>
+      
+        <a href="/tags/%E6%9C%AC%E5%9C%B0%E6%8E%A8%E7%90%86/">#本地推理</a>
+      
+        <a href="/tags/Qwen4/">#Qwen4</a>
+      
+        <a href="/tags/MLX/">#MLX</a>
+      
+        <a href="/tags/strata/">#strata</a>
+      
+        <a href="/tags/Splash/">#Splash</a>
+      
+        <a href="/tags/DFlash2/">#DFlash2</a>
+      
+        <a href="/tags/Apple-Silicon/">#Apple Silicon</a>
+      
+        <a href="/tags/%E5%8E%BB%E5%AE%A1%E6%9F%A5/">#去审查</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>48GB M4 Pro 本地跑去审查 Qwen4-35B：strata vs oMLX vs Splash 全维度实测</div>
+      <div>https://kingjem.github.io/2026/12/08/48GB-M4-Pro-本地跑去审查-Qwen4-35B-strata-vs-oMLX-vs-Splash-实测/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ruhai</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月8日</div>
+        </div>
+      
+      
+      <div class="license-meta-item">
+        <div>许可协议</div>
+        <div>
+          
+            
+            
+              <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+              <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                <i class="iconfont icon-by"></i>
+              </span>
+              </a>
+            
+          
+        </div>
+      </div>
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/09/DankAttn-M4-Pro-%E5%AE%9E%E6%B5%8B/" title="DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">DankAttn 在 M4 Pro 上实测：能跑、很快，但全是乱码</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/07/linux/zsh%E7%8E%B0%E4%BB%A3%E5%8C%96%E9%85%8D%E7%BD%AE-antidote/" title="zsh现代化配置：antidote + zoxide + atuin + Starship">
+                        <span class="hidden-mobile">zsh现代化配置：antidote + zoxide + atuin + Starship</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> <br> <a href="https://github.com/KingJem" target="_blank" rel="noopener"><span>github.com/KingJem</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.0/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      headingSelector : CONFIG.toc.headingSelector || 'h1,h2,h3,h4,h5,h6',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      collapseDepth   : CONFIG.toc.collapseDepth || 0,
+      scrollSmooth    : true,
+      headingsOffset  : -boardTop
+    });
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+  });
+</script>
+
+
+  <script>
+  (function() {
+    var enableLang = CONFIG.code_language.enable && CONFIG.code_language.default;
+    var enableCopy = CONFIG.copy_btn;
+    if (!enableLang && !enableCopy) {
+      return;
+    }
+
+    function getBgClass(ele) {
+      return Fluid.utils.getBackgroundLightness(ele) >= 0 ? 'code-widget-light' : 'code-widget-dark';
+    }
+
+    var copyTmpl = '';
+    copyTmpl += '<div class="code-widget">';
+    copyTmpl += 'LANG';
+    copyTmpl += '</div>';
+    jQuery('.markdown-body pre').each(function() {
+      var $pre = jQuery(this);
+      if ($pre.find('code.mermaid').length > 0) {
+        return;
+      }
+      if ($pre.find('span.line').length > 0) {
+        return;
+      }
+
+      var lang = '';
+
+      if (enableLang) {
+        lang = CONFIG.code_language.default;
+        if ($pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2 && $pre.children().hasClass('hljs')) {
+          lang = $pre[0].children[0].classList[1];
+        } else if ($pre[0].getAttribute('data-language')) {
+          lang = $pre[0].getAttribute('data-language');
+        } else if ($pre.parent().hasClass('sourceCode') && $pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2) {
+          lang = $pre[0].children[0].classList[1];
+          $pre.parent().addClass('code-wrapper');
+        } else if ($pre.parent().hasClass('markdown-body') && $pre[0].classList.length === 0) {
+          $pre.wrap('<div class="code-wrapper"></div>');
+        }
+        lang = lang.toUpperCase().replace('NONE', CONFIG.code_language.default);
+      }
+      $pre.append(copyTmpl.replace('LANG', lang).replace('code-widget">',
+        getBgClass($pre[0]) + (enableCopy ? ' code-widget copy-btn" data-clipboard-snippet><i class="iconfont icon-copy"></i>' : ' code-widget">')));
+
+      if (enableCopy) {
+        Fluid.utils.createScript('https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js', function() {
+          var clipboard = new window.ClipboardJS('.copy-btn', {
+            target: function(trigger) {
+              var nodes = trigger.parentNode.childNodes;
+              for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].tagName === 'CODE') {
+                  return nodes[i];
+                }
+              }
+            }
+          });
+          clipboard.on('success', function(e) {
+            e.clearSelection();
+            e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-copy', 'icon-success');
+            setTimeout(function() {
+              e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-success', 'icon-copy');
+            }, 2000);
+          });
+        });
+      }
+    });
+  })();
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
