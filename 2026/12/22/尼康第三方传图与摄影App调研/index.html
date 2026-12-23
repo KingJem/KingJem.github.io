@@ -1,0 +1,1001 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ruhai">
+  <meta name="keywords" content="python go java Android js">
+  
+    <meta name="description" content="逐个核对 13 款摄影 App 的官网、App Store 与 GitHub 信息——尼康 Z 系列传图遥控（NikonLink &#x2F; ZENCHE、ZRelay、N-Link、影控台、Z传、NicoLink、NX Tether）、现场辅助（摄影现场助手、光轴 Optaxis、AI 拍摄指导）、后期与相机模拟（SpektraLab、LUMEN RAW、Hassle Kam），附选型建议与避坑点。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款">
+<meta property="og:url" content="https://kingjem.github.io/2026/12/22/%E5%B0%BC%E5%BA%B7%E7%AC%AC%E4%B8%89%E6%96%B9%E4%BC%A0%E5%9B%BE%E4%B8%8E%E6%91%84%E5%BD%B1App%E8%B0%83%E7%A0%94/index.html">
+<meta property="og:site_name" content="Ruhai&#39;s blogs">
+<meta property="og:description" content="逐个核对 13 款摄影 App 的官网、App Store 与 GitHub 信息——尼康 Z 系列传图遥控（NikonLink &#x2F; ZENCHE、ZRelay、N-Link、影控台、Z传、NicoLink、NX Tether）、现场辅助（摄影现场助手、光轴 Optaxis、AI 拍摄指导）、后期与相机模拟（SpektraLab、LUMEN RAW、Hassle Kam），附选型建议与避坑点。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-22T07:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T02:37:11.317Z">
+<meta property="article:author" content="Ruhai">
+<meta property="article:tag" content="RAW">
+<meta property="article:tag" content="SnapBridge">
+<meta property="article:tag" content="尼康">
+<meta property="article:tag" content="开源">
+<meta property="article:tag" content="摄影">
+<meta property="article:tag" content="相机传图">
+<meta property="article:tag" content="胶片模拟">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款 - Ruhai&#39;s blogs</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"kingjem.github.io","root":"/","version":"1.8.14","typing":{"enable":true,"typeSpeed":50,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/projects/">
+                <i class="iconfont icon-briefcase"></i>
+                项目
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-22 15:00" pubdate>
+          2026年12月22日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          5.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          45 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款</h1>
+            
+              <p class="note note-info">
+                
+                  
+                    本文最后更新于：2026年12月23日 上午
+                  
+                
+              </p>
+            
+            <div class="markdown-body">
+              
+              <p>手上攒了一份摄影 App 清单，共 13 个名字，大半是冲着替代尼康 SnapBridge 来的。这篇逐个查清它们是什么、支持哪些平台、收不收费，以及几个容易搞混的同名项目。</p>
+<blockquote>
+<p>信息来自各项目官网、App Store 和 GitHub，核对日期 2026-12-22。<strong>我没有逐个装机实测</strong>，功能描述以开发者公开说明为准。这类 App 更新很快，下载前请再看一眼最新版本。</p>
+</blockquote>
+<span id="more"></span>
+
+<h2 id="先看结论"><a href="#先看结论" class="headerlink" title="先看结论"></a>先看结论</h2><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>先试</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>iPhone 传图，偶尔遥控</td>
+<td>Z传、ZRelay</td>
+<td>都能免费开始用；Z传功能更杂，ZRelay 的高级功能是一次性买断</td>
+</tr>
+<tr>
+<td>安卓传图，想要开源</td>
+<td>N-Link</td>
+<td>MIT 许可，蓝牙、Wi-Fi、USB 三种连接，更新活跃</td>
+</tr>
+<tr>
+<td>安卓上给照片套尼康云创滤镜</td>
+<td>NikonLink（AchooLuv）</td>
+<td>内置云创滤镜库，可试色并导出 JPEG</td>
+</tr>
+<tr>
+<td>多机位、视频监看、商拍</td>
+<td>影控台</td>
+<td>波形、伪色、LUT、多机群组，平台覆盖也广</td>
+</tr>
+<tr>
+<td>电脑联机棚拍</td>
+<td>NX Tether</td>
+<td>尼康官方，免费</td>
+</tr>
+<tr>
+<td>传完直接出胶片色</td>
+<td>NicoLink，或任一传图 App + SpektraLab</td>
+<td>前者一站式，后者调色能力更完整</td>
+</tr>
+<tr>
+<td>电脑上修 RAW，想用一句话调色</td>
+<td>LUMEN RAW</td>
+<td>开源，本地运行，可接本地或云端大模型</td>
+</tr>
+<tr>
+<td>出门前看天气、火烧云、银河</td>
+<td>光轴 Optaxis</td>
+<td>规划、测光、计算工具最全</td>
+</tr>
+<tr>
+<td>刚学摄影，到现场不知道拍什么</td>
+<td>摄影现场助手</td>
+<td>镜头卡、课程和计算器都有</td>
+</tr>
+</tbody></table>
+<h2 id="一、尼康传图与遥控"><a href="#一、尼康传图与遥控" class="headerlink" title="一、尼康传图与遥控"></a>一、尼康传图与遥控</h2><p>SnapBridge 被吐槽最多的是三点：自动同步只给约 200 万像素的小图，传原图要另走 Wi-Fi，连接还容易断。2026 年下半年因此冒出一批第三方 App，<a target="_blank" rel="noopener" href="https://post.smzdm.com/p/az83408r/">什么值得买的盘点</a>记录了这个过程。</p>
+<h3 id="1-NikonLink：其实是两个项目"><a href="#1-NikonLink：其实是两个项目" class="headerlink" title="1. NikonLink：其实是两个项目"></a>1. NikonLink：其实是两个项目</h3><p>清单上写的是“NikonLink 三端 + 云创”。查下来，这两个特征分属两个不同的项目。</p>
+<p><strong>“三端”那个，现在叫帧澈 ZENCHE。</strong> 原仓库 <code>Tauber01/NikonLink</code> 已经改名为 <a target="_blank" rel="noopener" href="https://github.com/Tauber01/ZENCHE">Tauber01&#x2F;ZENCHE</a>，旧地址会自动跳转。早期支持 macOS、Android、iOS 三端，现在扩到了五个平台：</p>
+<ul>
+<li>平台：macOS、Windows、Android、HarmonyOS、iOS &#x2F; iPadOS</li>
+<li>相机：内置 50 款尼康、索尼、佳能相机档案</li>
+<li>连接：USB&#x2F;PTP、Wi-Fi PTP&#x2F;IP，也可以用 FTP、HTTP、WebDAV 收图</li>
+<li>许可：MIT。GitHub 最新版是 v1.5.15（2026-08-22）</li>
+<li>注意：GitHub 上的 iOS 安装包未签名，不能直接装；项目自己也说明，不少机型还需要实机验证</li>
+</ul>
+<p><strong>带“云创”的，是 <a target="_blank" rel="noopener" href="https://github.com/AchooLuv/NikonLink">AchooLuv&#x2F;NikonLink</a>。</strong> 它只有安卓版（Android 10+，arm64），安装包约 2.9 MB：</p>
+<ul>
+<li>无线传 JPG、RAW 和视频，支持实时取景、点屏对焦、遥控快门、间隔拍摄</li>
+<li>内置尼康云创滤镜库（README 标注 151 个官方滤镜），可以直接在照片上试色，再导出 JPEG</li>
+<li>相机热点直连和同一 Wi-Fi 两种模式都支持</li>
+</ul>
+<blockquote>
+<p><strong>装过旧版的要注意</strong>：<a target="_blank" rel="noopener" href="https://github.com/AchooLuv/NikonLink/releases/tag/v0.7.0">v0.7.0</a> 更换了签名密钥，因为旧的私钥和口令曾经放在仓库里。官方说明旧版签名不再可信，需要先卸载 v0.6.9 及更早版本，再手动安装新版。</p>
+</blockquote>
+<p>它的代码可以在 GitHub 上看到，但我没有找到许可证文件，所以严格说是“源码公开”，不宜直接当成可以自由复用的开源项目。</p>
+<h3 id="2-ZRelay-相机快传"><a href="#2-ZRelay-相机快传" class="headerlink" title="2. ZRelay 相机快传"></a>2. ZRelay 相机快传</h3><p>开发者 GeekmanLAB 本人就是 Z6II 用户，因为受不了 SnapBridge 才<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1g5Ma6aE5y/">自己做了一个</a>。</p>
+<ul>
+<li>平台：<a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6813536628">iOS 17+</a>，安卓版也已上架 Google Play</li>
+<li>功能：拍完自动传、浏览相机图库、批量下载 JPG 和 RAW，兼容机型可走 5GHz Wi-Fi</li>
+<li>特色：能把部分新机型的 NP3 云创配方转换后，导入 Z6、Z7、Z5、Z50、Z30、Zfc 等老机型的自定义优化校准</li>
+<li>收费：免费体验，完整功能一次性买断，不订阅</li>
+</ul>
+<p>老机型用户可以优先看它。不过新旧机型的色彩处理能力不同，转换后的效果会有差异，这一点开发者自己也写明了。</p>
+<h3 id="3-N-Link"><a href="#3-N-Link" class="headerlink" title="3. N-Link"></a>3. N-Link</h3><p><a target="_blank" rel="noopener" href="https://github.com/Wan-1230/N-link">Wan-1230&#x2F;N-link</a> 是安卓端的开源项目，MIT 许可，最新版 v3.5.0（2026-12-06）。</p>
+<ul>
+<li>三种连接方式分工明确：蓝牙负责配对和保活，Wi-Fi 与 USB 负责传数据</li>
+<li>断点续传、失败重试、传输去重</li>
+<li>实时取景、B 门、定时和间隔拍摄</li>
+<li>可查快门次数，可把手机位置写入相机，可导入 <code>.cube</code> 调色文件</li>
+</ul>
+<p>README 把“永不断联”当卖点，这是开发者的目标，实际表现仍取决于机型和手机系统。iOS 版还在规划中。</p>
+<h3 id="4-影控台-Imaging-Console"><a href="#4-影控台-Imaging-Console" class="headerlink" title="4. 影控台 Imaging Console"></a>4. 影控台 Imaging Console</h3><p>清单里备注“前尼康 NPS 支持人员开发”。能对上的公开出处，是开发者在 B 站发的视频<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1VcTH6qEnw/">《离开尼康NPS九个月后，我做的“影控台”正式上架！》</a>。这是开发者自述，影控台本身是独立的第三方产品，没有尼康授权。</p>
+<p>它是这批里定位最专业的一个：</p>
+<ul>
+<li>监看：波形、斑马纹、伪色、直方图、LUT</li>
+<li>多机：一台设备控制多台相机，同步触发和监看</li>
+<li>传输：自动接收新照片，或只传机身上加了保护标记的照片，可再转传到百度网盘、FTP、SFTP</li>
+<li>机型：Z9、Z8、ZR、Z6III、Z5II、Zf、Z50II 支持全部功能；Z5、Z6、Z7、Z30、Zfc 等不支持多机群组；D850、D780 等部分单反可用 USB 连接</li>
+</ul>
+<p>版本有点多，按需选：</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>平台</th>
+<th>收费</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6768196167">影控台</a></td>
+<td>苹果全平台</td>
+<td>买断，国区现价 ¥148</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6788416417">影控台 Lite</a></td>
+<td>苹果全平台</td>
+<td>基础功能免费，高级功能订阅</td>
+</tr>
+<tr>
+<td>安卓版、鸿蒙版</td>
+<td>从<a target="_blank" rel="noopener" href="https://ic.prismatikapp.com/">官网</a>、华为应用市场获取</td>
+<td>基础功能免费</td>
+</tr>
+<tr>
+<td>影控台 Go</td>
+<td>微信小程序</td>
+<td>完全免费</td>
+</tr>
+</tbody></table>
+<p>只想传图和当遥控快门的话，Lite 免费版就够，不必一上来就买断。</p>
+<h3 id="5-Z传（ZTransfer）"><a href="#5-Z传（ZTransfer）" class="headerlink" title="5. Z传（ZTransfer）"></a>5. Z传（ZTransfer）</h3><p><a target="_blank" rel="noopener" href="https://ztransfer.top/">Z传</a>有安卓和 <a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6830945574">iOS</a> 版，主打小巧，安卓安装包只有 5 MB 左右，不需要注册登录。</p>
+<ul>
+<li>原片、RAW、视频直传，4 GB 以上的视频也支持，中断可续传</li>
+<li>边拍边传、连拍自动成组、按日期和评级筛选</li>
+<li>遥控监看、LUT、边框、水印、GPS 同步</li>
+<li>最近一版新增了蓝牙遥控器，支持对焦、拍照、录像和延时</li>
+<li>免费可用，自定义水印等需要高级版</li>
+</ul>
+<p>GitHub 上另有一个 <a target="_blank" rel="noopener" href="https://github.com/RealCaCl2/ZTransfer">RealCaCl2&#x2F;ZTransfer</a>，英文名一样。我没有发现两者有关联的证据，下载时认准官网。</p>
+<h3 id="6-NicoLink：和-NikonLink-不是同一个"><a href="#6-NicoLink：和-NikonLink-不是同一个" class="headerlink" title="6. NicoLink：和 NikonLink 不是同一个"></a>6. NicoLink：和 NikonLink 不是同一个</h3><p>清单里写的是“同 1”，但 <a target="_blank" rel="noopener" href="https://github.com/lejlm233/NicoLink">lejlm233&#x2F;NicoLink</a> 是另一个独立项目，名字像，方向也不同。</p>
+<p>它把<strong>传图和胶片显影</strong>连在了一起：按下快门，照片传到手机，再用 SpektraLab 的安卓引擎冲洗成胶片风格。</p>
+<ul>
+<li>平台：仅 Android（arm64）</li>
+<li>功能：实时取景、定时、间隔、B 门、预设分享码；其他品牌相机的照片也能导入显影</li>
+<li>许可：GPL-3.0，免费，无广告</li>
+<li>现状：2026 年 11 月底才建仓库，目前 v0.3.3，还很早期</li>
+</ul>
+<p>官网把它叫作“AI 自动显影”，但从引擎说明看，核心是基于胶片光谱数据的模拟计算，和常说的生成式 AI 修图不是一回事。</p>
+<h3 id="7-NX-Tether（尼康远控）"><a href="#7-NX-Tether（尼康远控）" class="headerlink" title="7. NX Tether（尼康远控）"></a>7. NX Tether（尼康远控）</h3><p>这是清单里唯一的<a target="_blank" rel="noopener" href="https://www.nikonusa.com/content/nx-tether">尼康官方软件</a>，用在电脑上联机拍摄，免费。</p>
+<ul>
+<li>最新版 2.6.1（2026 年 10 月），支持 Windows 11 和 macOS 14 &#x2F; 15 &#x2F; 26</li>
+<li>完整支持：ZR、Z9、Z8、Z7II、Z6III、Z6II、Z7、Z6、Z5IIC、Z5II、Z70</li>
+<li>部分支持：Zf、Z5、Zfc、Z50、Z30</li>
+<li>可配合 NX Studio、Lightroom、Capture One 使用</li>
+</ul>
+<p>它只解决电脑联机。如果要在手机上传图并自动上传 FTP，对应的官方软件是<a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id1561345097">尼康影速传（NX MobileAir）</a>。</p>
+<h2 id="二、拍摄现场辅助"><a href="#二、拍摄现场辅助" class="headerlink" title="二、拍摄现场辅助"></a>二、拍摄现场辅助</h2><h3 id="8-摄影现场助手"><a href="#8-摄影现场助手" class="headerlink" title="8. 摄影现场助手"></a>8. 摄影现场助手</h3><p><a target="_blank" rel="noopener" href="https://www.photoassistant.vip/">摄影现场助手</a>不连接相机，它更像一本随身的拍摄手册，适合新手。</p>
+<ul>
+<li>17 类场景、340 张镜头卡，写明拍法、焦段、构图和光线</li>
+<li>8 章 44 课的课程，配动画演示</li>
+<li>景深、ND 长曝光、等效焦距、月相、潮汐、黄金时刻等工具</li>
+<li>平台：iOS、安卓、鸿蒙、微信小程序；核心内容可离线使用</li>
+</ul>
+<h3 id="9-光轴-Optaxis"><a href="#9-光轴-Optaxis" class="headerlink" title="9. 光轴 Optaxis"></a>9. 光轴 Optaxis</h3><p><a target="_blank" rel="noopener" href="https://www.optaxis.app/">光轴</a>面向更进阶的用户，尤其是风光、中画幅、大画幅和胶片玩家，官网列了 44 个工具：</p>
+<ul>
+<li><strong>拍前</strong>：火烧云预报、云海和雾凇概率、银河、光污染、潮汐、极光</li>
+<li><strong>拍中</strong>：测光、区域曝光、移轴、沙姆定律、倒易律</li>
+<li><strong>拍后</strong>：RAW 显影、底片反转、修图</li>
+</ul>
+<p>官网也写了联机拍摄，但 App Store 的说明更保守：目前支持哈苏，飞思 IQ4、索尼、佳能、尼康、富士等仍在测试。<strong>尼康用户别把它当传图工具买</strong>，它的强项是规划和计算。</p>
+<p>安装方面，我在国区 App Store 接口里没查到它，美区有上架；官网给 iPhone 提供的是 TestFlight，另有安卓安装包和 Mac 版底片反转工具。官网称测试期间功能免费，App Store 说明里则已出现会员，收费以安装时看到的为准。</p>
+<h3 id="10-AI-拍摄指导"><a href="#10-AI-拍摄指导" class="headerlink" title="10. AI 拍摄指导"></a>10. AI 拍摄指导</h3><p>我没有找到正好叫这个名字的 App，所以按一类功能来看：打开相机后，AI 实时告诉你站哪、怎么构图、怎么摆姿势。</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>平台</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6790643022">OK拍·AI摄影指导</a></td>
+<td>iOS</td>
+<td>名字最接近；参考图加现场提示</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6831057512">WeShot 相机</a></td>
+<td>iOS</td>
+<td>AI 构图，用 AR 引导你走到机位</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6807513456">Slay 构图相机</a></td>
+<td>iOS</td>
+<td>14 种实时构图辅助线，对准后震动提醒</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/tommycyl/Drama">Drama</a></td>
+<td>安卓优先</td>
+<td>开源（MIT），视觉模型给出机位和参数方案</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/summerfallenleaves/ai-guide-photo">ai-guide-photo</a></td>
+<td>安卓</td>
+<td>开源（MIT），取景时给建议，拍后点评</td>
+</tr>
+</tbody></table>
+<p>它们用的基本都是<strong>手机自己的摄像头</strong>，不能指挥你的尼康机身。另外，用云端模型的产品可能会上传取景画面，拍人像前先看隐私说明。</p>
+<h2 id="三、后期与相机模拟"><a href="#三、后期与相机模拟" class="headerlink" title="三、后期与相机模拟"></a>三、后期与相机模拟</h2><h3 id="11-SpektraLab"><a href="#11-SpektraLab" class="headerlink" title="11. SpektraLab"></a>11. SpektraLab</h3><p>SpektraLab 不是普通滤镜。它用实测的胶片和相纸数据，按 81 个波长计算光线穿过胶片、再印到相纸上的过程，还原颜色、颗粒和光晕。底层思路来自开源项目 <a target="_blank" rel="noopener" href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a>。</p>
+<p>同名的版本有好几个，来源不同：</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://spektralab.app/">macOS 版</a></td>
+<td>免费开源，macOS 14+</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://apps.apple.com/cn/app/id6820950508">iPhone &#x2F; iPad 版</a></td>
+<td>基础免费；Plus 解锁黑白胶片、全尺寸导出、TIFF 等，可订阅或买断</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/SAINTTaiYi/SpektraLab-Android">安卓版</a></td>
+<td>社区移植，非官方，GPL-3.0，72 支胶片</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/zhao-hang-yu/SpektraLab-Windows">Windows 版</a></td>
+<td>社区分支，开源</td>
+</tr>
+</tbody></table>
+<p><strong>关于清单里的“FTP 协议”</strong>：我查了官网、App Store 说明和安卓版 README，都没有找到 FTP 收图功能。它可能存在于某个我没看到的版本，但目前不能当成已有功能。</p>
+<p>想实现“相机拍完就进 SpektraLab”，可以拆成两步：先用支持 FTP 收图的 App（比如 ZENCHE）把照片收到手机，再导入 SpektraLab。这是按各自功能推出来的思路，我没有实测。安卓用户可以直接用 NicoLink，它已经把两步接好了。</p>
+<h3 id="12-LUMEN-RAW"><a href="#12-LUMEN-RAW" class="headerlink" title="12. LUMEN RAW"></a>12. LUMEN RAW</h3><p><a target="_blank" rel="noopener" href="https://github.com/hety0211/lumen-raw">hety0211&#x2F;lumen-raw</a> 是开源（MIT）的桌面 RAW 编辑器，主要面向风光和旅行摄影，最新版 2.3.3。</p>
+<ul>
+<li>平台：Windows、Apple 芯片 Mac（需 macOS 15+），Linux 从源码运行</li>
+<li>功能：选片、调色、镜头校正、AI 去物、降噪、超分、蒙版、照片合成、延时视频，离线可用</li>
+<li><strong>一句话调色</strong>：输入“天空更蓝一点，暗部提亮”，由大模型返回参数，每一项都能看到、能撤销</li>
+<li>模型可选本地的 Ollama、LM Studio，也可填 OpenAI、Claude、Gemini、DeepSeek 等的 API Key</li>
+<li>支持 MCP，Claude Code、Codex 等可以直接操作它修图</li>
+</ul>
+<p>清单里备注的“opus astra-6”应该是指 AI 模型。能核实的是：仓库最近 30 条提交里，有 27 条带 Claude Opus 5.5 的联合署名，说明开发过程大量用了 AI。“astra-6”我没有在仓库里找到对应信息。</p>
+<p>安装包有 600 MB 以上，因为内置了 AI 模型。Windows 和 Mac 版都没有商业签名，首次打开会被系统拦截。GitHub 上有不少同名分支，认准 <code>hety0211</code> 这个原仓库。</p>
+<h3 id="13-Hassle-Kam-中文版"><a href="#13-Hassle-Kam-中文版" class="headerlink" title="13. Hassle Kam 中文版"></a>13. Hassle Kam 中文版</h3><p>清单里写的“Hassle-cam-cn”，实际项目名是 <a target="_blank" rel="noopener" href="https://github.com/Bai-2008/Hassle-Kam-CN">Hassle-Kam-CN</a>。它是一款<strong>哈苏风格的安卓手机相机</strong>，不是连接哈苏相机的工具，也不是哈苏官方产品。</p>
+<ul>
+<li>XPan 65:24 宽画幅，X2D II 风格的 4:3 界面</li>
+<li>胶片滤镜、3D LUT 导入、多帧合成、夜景光轨、相框水印</li>
+<li>Android 10+，最新 8.0 Noel CN（2026-12-20）</li>
+<li>仓库声明已获<a target="_blank" rel="noopener" href="https://github.com/minhdat5122010-dev/XPAN-MODE.">原作者</a>授权汉化</li>
+</ul>
+<p>仓库没有许可证文件。发布页里还有文件名带 <code>MeituMeiyan-PackageName</code> 等字样的特殊包名版本，我没有查到官方解释，建议只装普通版，并核对仓库给出的 SHA-256。</p>
+<h2 id="四、装之前要知道的"><a href="#四、装之前要知道的" class="headerlink" title="四、装之前要知道的"></a>四、装之前要知道的</h2><ol>
+<li><strong>第三方不等于官方兼容。</strong> 相机固件更新后，第三方连接可能失效。重要拍摄前先用自己的机身和手机完整跑一遍。</li>
+<li><strong>别把传图当备份。</strong> 传完之后存储卡先别格式化，最好另存一份。</li>
+<li><strong>老机型先看连接方式。</strong> 传得慢时，先确认是不是走在 2.4GHz 上，再试 5GHz 热点或 USB 线。</li>
+<li><strong>FTP 只在可信网络里用。</strong> 普通 FTP 不加密，别在酒店、展馆的公共 Wi-Fi 上开。</li>
+<li><strong>安装包从官方渠道下载。</strong> 同名项目很多，下载站的“破解版”更不要碰。</li>
+<li><strong>先免费，后付费。</strong> 这些多是个人或小团队作品，确认机型能稳定连上再买。</li>
+</ol>
+<p>如果只装三个，我会按这个思路搭：<strong>一个传图工具</strong>（iPhone 选 Z传或 ZRelay，安卓选 N-Link），<strong>一个后期工具</strong>（SpektraLab 或 LUMEN RAW），再按拍摄习惯配<strong>一个现场工具</strong>（新手选摄影现场助手，风光选光轴）。需要多机监看时，再考虑影控台。</p>
+
+              
+            </div>
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/%E5%BC%80%E6%BA%90/">#开源</a>
+      
+        <a href="/tags/%E5%B0%BC%E5%BA%B7/">#尼康</a>
+      
+        <a href="/tags/%E6%91%84%E5%BD%B1/">#摄影</a>
+      
+        <a href="/tags/%E7%9B%B8%E6%9C%BA%E4%BC%A0%E5%9B%BE/">#相机传图</a>
+      
+        <a href="/tags/SnapBridge/">#SnapBridge</a>
+      
+        <a href="/tags/%E8%83%B6%E7%89%87%E6%A8%A1%E6%8B%9F/">#胶片模拟</a>
+      
+        <a href="/tags/RAW/">#RAW</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款</div>
+      <div>https://kingjem.github.io/2026/12/22/尼康第三方传图与摄影App调研/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ruhai</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月22日</div>
+        </div>
+      
+      
+      <div class="license-meta-item">
+        <div>许可协议</div>
+        <div>
+          
+            
+            
+              <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+              <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                <i class="iconfont icon-by"></i>
+              </span>
+              </a>
+            
+          
+        </div>
+      </div>
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/17/Hammerspoon-Mac-%E5%85%A8%E5%B1%80%E5%BF%AB%E6%8D%B7%E9%94%AE%E9%85%8D%E7%BD%AE/" title="一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置">
+                        <span class="hidden-mobile">一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> <br> <a href="https://github.com/KingJem" target="_blank" rel="noopener"><span>github.com/KingJem</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.0/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      headingSelector : CONFIG.toc.headingSelector || 'h1,h2,h3,h4,h5,h6',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      collapseDepth   : CONFIG.toc.collapseDepth || 0,
+      scrollSmooth    : true,
+      headingsOffset  : -boardTop
+    });
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+  });
+</script>
+
+
+  <script>
+  (function() {
+    var enableLang = CONFIG.code_language.enable && CONFIG.code_language.default;
+    var enableCopy = CONFIG.copy_btn;
+    if (!enableLang && !enableCopy) {
+      return;
+    }
+
+    function getBgClass(ele) {
+      return Fluid.utils.getBackgroundLightness(ele) >= 0 ? 'code-widget-light' : 'code-widget-dark';
+    }
+
+    var copyTmpl = '';
+    copyTmpl += '<div class="code-widget">';
+    copyTmpl += 'LANG';
+    copyTmpl += '</div>';
+    jQuery('.markdown-body pre').each(function() {
+      var $pre = jQuery(this);
+      if ($pre.find('code.mermaid').length > 0) {
+        return;
+      }
+      if ($pre.find('span.line').length > 0) {
+        return;
+      }
+
+      var lang = '';
+
+      if (enableLang) {
+        lang = CONFIG.code_language.default;
+        if ($pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2 && $pre.children().hasClass('hljs')) {
+          lang = $pre[0].children[0].classList[1];
+        } else if ($pre[0].getAttribute('data-language')) {
+          lang = $pre[0].getAttribute('data-language');
+        } else if ($pre.parent().hasClass('sourceCode') && $pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2) {
+          lang = $pre[0].children[0].classList[1];
+          $pre.parent().addClass('code-wrapper');
+        } else if ($pre.parent().hasClass('markdown-body') && $pre[0].classList.length === 0) {
+          $pre.wrap('<div class="code-wrapper"></div>');
+        }
+        lang = lang.toUpperCase().replace('NONE', CONFIG.code_language.default);
+      }
+      $pre.append(copyTmpl.replace('LANG', lang).replace('code-widget">',
+        getBgClass($pre[0]) + (enableCopy ? ' code-widget copy-btn" data-clipboard-snippet><i class="iconfont icon-copy"></i>' : ' code-widget">')));
+
+      if (enableCopy) {
+        Fluid.utils.createScript('https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js', function() {
+          var clipboard = new window.ClipboardJS('.copy-btn', {
+            target: function(trigger) {
+              var nodes = trigger.parentNode.childNodes;
+              for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].tagName === 'CODE') {
+                  return nodes[i];
+                }
+              }
+            }
+          });
+          clipboard.on('success', function(e) {
+            e.clearSelection();
+            e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-copy', 'icon-success');
+            setTimeout(function() {
+              e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-success', 'icon-copy');
+            }, 2000);
+          });
+        });
+      }
+    });
+  })();
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

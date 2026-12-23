@@ -1,0 +1,1222 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Ruhai">
+  <meta name="keywords" content="python go java Android js">
+  
+    <meta name="description" content="键盘鼠标接在 Windows 上，用 Oink 控制 Mac：Win 对应 Command，Alt 对应 Option，Ctrl 对应 Control；切窗口、剪贴板、复制粘贴在两边是同一套键。附 Mac 符号对照表、快捷键速查和 Hammerspoon、AutoHotkey 的配置代码。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置">
+<meta property="og:url" content="https://kingjem.github.io/2026/12/17/Hammerspoon-Mac-%E5%85%A8%E5%B1%80%E5%BF%AB%E6%8D%B7%E9%94%AE%E9%85%8D%E7%BD%AE/index.html">
+<meta property="og:site_name" content="Ruhai&#39;s blogs">
+<meta property="og:description" content="键盘鼠标接在 Windows 上，用 Oink 控制 Mac：Win 对应 Command，Alt 对应 Option，Ctrl 对应 Control；切窗口、剪贴板、复制粘贴在两边是同一套键。附 Mac 符号对照表、快捷键速查和 Hammerspoon、AutoHotkey 的配置代码。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-17T09:10:02.000Z">
+<meta property="article:modified_time" content="2026-12-22T10:52:44.000Z">
+<meta property="article:author" content="Ruhai">
+<meta property="article:tag" content="AutoHotkey">
+<meta property="article:tag" content="Hammerspoon">
+<meta property="article:tag" content="Oink">
+<meta property="article:tag" content="PaperWM">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="macOS">
+<meta property="article:tag" content="快捷键">
+<meta property="article:tag" content="效率工具">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  <title>一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置 - Ruhai&#39;s blogs</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    var CONFIG = {"hostname":"kingjem.github.io","root":"/","version":"1.8.14","typing":{"enable":true,"typeSpeed":50,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Fluid</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/projects/">
+                <i class="iconfont icon-briefcase"></i>
+                项目
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                关于
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-17 17:10" pubdate>
+          2026年12月17日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          18k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          153 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置</h1>
+            
+              <p class="note note-info">
+                
+                  
+                    本文最后更新于：2026年12月22日 晚上
+                  
+                
+              </p>
+            
+            <div class="markdown-body">
+              
+              <p>我的键盘和鼠标接在一台 Windows 笔记本上，通过键鼠共享软件 Oink 同时控制 Mac：鼠标指针在哪台电脑上，按键就发到哪台。</p>
+<p>这篇原来只写 Mac 上的 Hammerspoon，中间用 Deskflow 转发。现在换成了 Oink，修饰键也重新映射过，所以重写了一遍。先放符号对照和快捷键表，后面是映射和配置代码。</p>
+<span id="more"></span>
+
+<h2 id="一、Mac-的键名和符号对照"><a href="#一、Mac-的键名和符号对照" class="headerlink" title="一、Mac 的键名和符号对照"></a>一、Mac 的键名和符号对照</h2><p>我对 Mac 的修饰键不太熟，所以全文统一写 Windows 键盘上的键名。在 Mac 的菜单里看到符号时，查这张表就知道该按哪个键：</p>
+<table>
+<thead>
+<tr>
+<th>Mac 符号</th>
+<th>Mac 上的名字</th>
+<th>Windows 键盘上按</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>⌘</code></td>
+<td>Command</td>
+<td><code>Win</code></td>
+</tr>
+<tr>
+<td><code>⌥</code></td>
+<td>Option</td>
+<td><code>Alt</code></td>
+</tr>
+<tr>
+<td><code>⌃</code></td>
+<td>Control</td>
+<td><code>Ctrl</code></td>
+</tr>
+<tr>
+<td><code>⇧</code></td>
+<td>Shift</td>
+<td><code>Shift</code></td>
+</tr>
+<tr>
+<td><code>⇪</code></td>
+<td>Caps Lock</td>
+<td><code>Caps Lock</code></td>
+</tr>
+<tr>
+<td><code>⇥</code></td>
+<td>Tab</td>
+<td><code>Tab</code></td>
+</tr>
+<tr>
+<td><code>↩</code></td>
+<td>Return</td>
+<td><code>Enter</code></td>
+</tr>
+<tr>
+<td><code>⌫</code></td>
+<td>Delete（向前删）</td>
+<td><code>Backspace</code></td>
+</tr>
+<tr>
+<td><code>⌦</code></td>
+<td>Forward Delete（向后删）</td>
+<td><code>Delete</code></td>
+</tr>
+<tr>
+<td><code>⎋</code></td>
+<td>Esc</td>
+<td><code>Esc</code></td>
+</tr>
+<tr>
+<td><code>↖</code> &#x2F; <code>↘</code></td>
+<td>Home &#x2F; End</td>
+<td><code>Home</code> &#x2F; <code>End</code></td>
+</tr>
+<tr>
+<td><code>⇞</code> &#x2F; <code>⇟</code></td>
+<td>Page Up &#x2F; Page Down</td>
+<td><code>Page Up</code> &#x2F; <code>Page Down</code></td>
+</tr>
+</tbody></table>
+<p>比如菜单里写着 <code>⌃⌥⇧C</code>，就是按 <code>Ctrl + Alt + Shift + C</code>；写着 <code>⇧⌘Z</code>，就是按 <code>Shift + Win + Z</code>。</p>
+<p>修饰键的对应关系来自 Oink 里的映射，见第三节。</p>
+<h2 id="二、快捷键速查"><a href="#二、快捷键速查" class="headerlink" title="二、快捷键速查"></a>二、快捷键速查</h2><p>都是在 Windows 那把键盘上按。</p>
+<h3 id="同一件事，两边的按法"><a href="#同一件事，两边的按法" class="headerlink" title="同一件事，两边的按法"></a>同一件事，两边的按法</h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>指针在 Windows</th>
+<th>指针在 Mac</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>切换窗口</td>
+<td><code>Alt + Tab</code></td>
+<td><code>Alt + Tab</code>（Contexts），<code>Win + Tab</code> 也行</td>
+</tr>
+<tr>
+<td>反向切换窗口</td>
+<td><code>Alt + Shift + Tab</code></td>
+<td><code>Alt + Shift + Tab</code></td>
+</tr>
+<tr>
+<td>剪贴板历史</td>
+<td><code>Alt + V</code>（Tools3000），<code>Win + V</code> 也行</td>
+<td><code>Alt + V</code>（PasteNow）</td>
+</tr>
+<tr>
+<td>粘贴</td>
+<td><code>Ctrl + V</code></td>
+<td><code>Ctrl + V</code>，<code>Win + V</code> 也行</td>
+</tr>
+<tr>
+<td>查看快捷键表</td>
+<td><code>Ctrl + Alt + Shift + /</code>（自己做的表）</td>
+<td><code>Ctrl + Alt + Shift + /</code>（KSheet）</td>
+</tr>
+<tr>
+<td>把指针切到 Mac &#x2F; Windows</td>
+<td><code>Ctrl + Alt + 1</code> &#x2F; <code>2</code>（Oink）</td>
+<td><code>Ctrl + Alt + 1</code> &#x2F; <code>2</code>（Oink）</td>
+</tr>
+<tr>
+<td>复制 &#x2F; 剪切</td>
+<td><code>Ctrl + C</code> &#x2F; <code>X</code></td>
+<td><code>Ctrl + C</code> &#x2F; <code>X</code>，<code>Win + C</code> &#x2F; <code>X</code> 也行；终端里只能用 <code>Win + C</code></td>
+</tr>
+<tr>
+<td>撤销</td>
+<td><code>Ctrl + Z</code></td>
+<td><code>Ctrl + Z</code>，<code>Win + Z</code> 也行；终端里不改</td>
+</tr>
+<tr>
+<td>全选 &#x2F; 保存 &#x2F; 查找</td>
+<td><code>Ctrl + A</code> &#x2F; <code>S</code> &#x2F; <code>F</code></td>
+<td><code>Win + A</code> &#x2F; <code>S</code> &#x2F; <code>F</code></td>
+</tr>
+<tr>
+<td>关闭窗口</td>
+<td><code>Alt + F4</code></td>
+<td><code>Win + W</code></td>
+</tr>
+</tbody></table>
+<p>前面八行两边按法一样，靠的是第七节的 <code>oink_keys.lua</code>、KSheet 和 Oink 自己的热键。后面两行还是两套：Windows 上用 <code>Ctrl</code> 的操作，到了 Mac 上换成 <code>Win</code>。</p>
+<p>只有 <code>Win + V</code> 要留意：在 Windows 上是剪贴板历史，在 Mac 上是粘贴。</p>
+<h3 id="只在-Mac-上用的键"><a href="#只在-Mac-上用的键" class="headerlink" title="只在 Mac 上用的键"></a>只在 Mac 上用的键</h3><p>指针在 Mac 上时用。这些都由 Hammerspoon 负责，前缀只有三种：</p>
+<table>
+<thead>
+<tr>
+<th>前缀</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ctrl + Alt + Shift</code></td>
+<td>切 App、全局开关</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt</code></td>
+<td>窗口分屏</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift</code></td>
+<td>PaperWM 平铺，开启后才占用</td>
+</tr>
+</tbody></table>
+<p><strong>切换 &#x2F; 隐藏 App</strong>：按一次切过去（没启动就启动），App 已经在最前面时再按一次就隐藏。</p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>App</th>
+<th>快捷键</th>
+<th>App</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ctrl + Alt + Shift + C</code></td>
+<td>Claude</td>
+<td><code>Ctrl + Alt + Shift + W</code></td>
+<td>微信</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + T</code></td>
+<td>Ghostty</td>
+<td><code>Ctrl + Alt + Shift + M</code></td>
+<td>Telegram</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + B</code></td>
+<td>Chrome</td>
+<td><code>Ctrl + Alt + Shift + O</code></td>
+<td>Obsidian</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + Z</code></td>
+<td>Zed</td>
+<td><code>Ctrl + Alt + Shift + E</code></td>
+<td>Finder</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + I</code></td>
+<td>IntelliJ IDEA</td>
+<td><code>Ctrl + Alt + Shift + G</code></td>
+<td>GoLand</td>
+</tr>
+</tbody></table>
+<p><strong>全局开关</strong></p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ctrl + Alt + Shift + R</code></td>
+<td>重载 Hammerspoon 配置</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + P</code></td>
+<td>开启 &#x2F; 关闭 PaperWM 平铺模式（默认关闭）</td>
+</tr>
+<tr>
+<td><code>Win + Q</code></td>
+<td>1.2 秒内连按两次才退出 App，防误触；对 Finder 无效</td>
+</tr>
+</tbody></table>
+<p>另外 <code>Ctrl + Alt + Shift + V</code> &#x2F; <code>[</code> &#x2F; <code>]</code> 绑给了一个播放器控制模块，只适配某一个软件，代码就不放了。</p>
+<p><strong>窗口分屏</strong></p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ctrl + Alt + ←</code> &#x2F; <code>→</code> &#x2F; <code>↑</code> &#x2F; <code>↓</code></td>
+<td>左 &#x2F; 右 &#x2F; 上 &#x2F; 下半屏</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + 回车</code></td>
+<td>铺满屏幕</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + C</code></td>
+<td>居中，占屏幕 80%</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + 1</code> &#x2F; <code>2</code> &#x2F; <code>3</code> &#x2F; <code>4</code></td>
+<td>左上 &#x2F; 右上 &#x2F; 左下 &#x2F; 右下四分屏</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + N</code></td>
+<td>移到下一个显示器</td>
+</tr>
+</tbody></table>
+<p><code>Ctrl + Alt + 1</code> 和 <code>2</code> 被 Oink 用来切换指针，在共享键盘上按不出左上、右上四分屏，只能用 Mac 自带键盘按。想两边都能用，就在 Oink 里给切换指针换一组键。</p>
+<p><strong>PaperWM 平铺</strong>：先按 <code>Ctrl + Alt + Shift + P</code> 开启，下面这些键才生效；关闭后会全部释放，不影响其他软件。</p>
+<table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ctrl + Shift + 方向键</code></td>
+<td>切换焦点窗口</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + 方向键</code></td>
+<td>和相邻窗口交换位置</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + F</code></td>
+<td>铺满宽度</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + R</code></td>
+<td>循环切换窗口宽度</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + C</code></td>
+<td>窗口居中</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + S</code></td>
+<td>和左侧窗口并排</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + [</code> &#x2F; <code>]</code></td>
+<td>并入列 &#x2F; 移出列</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + Esc</code></td>
+<td>浮动 &#x2F; 取消浮动</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + ,</code> &#x2F; <code>.</code></td>
+<td>切到左 &#x2F; 右桌面空间</td>
+</tr>
+</tbody></table>
+<h2 id="三、Oink-的修饰键映射"><a href="#三、Oink-的修饰键映射" class="headerlink" title="三、Oink 的修饰键映射"></a>三、Oink 的修饰键映射</h2><p>在 Windows 那台的 Oink 里，把发往 Mac 的修饰键设成按名字对应：</p>
+<table>
+<thead>
+<tr>
+<th>Windows 键盘</th>
+<th>Mac 收到</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Win</code></td>
+<td>Command</td>
+</tr>
+<tr>
+<td><code>Alt</code></td>
+<td>Option</td>
+</tr>
+<tr>
+<td><code>Ctrl</code></td>
+<td>Control</td>
+</tr>
+<tr>
+<td><code>Shift</code></td>
+<td>Shift</td>
+</tr>
+</tbody></table>
+<p>我这边原来是 <code>Win</code> → Option、<code>Alt</code> → Command，也就是按两种键盘的物理位置来对应。那样 Hammerspoon 的 <code>⌃⌥⇧</code> 前缀要按 <code>Ctrl + Win + Shift</code> 才对，每次都得换算。改成按名字对应以后，看到 Option 就按 <code>Alt</code>，看到 Command 就按 <code>Win</code>。</p>
+<p>改完以后我用脚本模拟按键测过，指针在 Mac 上时：</p>
+<table>
+<thead>
+<tr>
+<th>Windows 上发出</th>
+<th>Mac 收到</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Win + V</code></td>
+<td>Command + V</td>
+</tr>
+<tr>
+<td><code>Alt + F18</code></td>
+<td>Option + F18</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + F18</code></td>
+<td>Control + Option + Shift + F18</td>
+</tr>
+</tbody></table>
+<p>Hammerspoon 的自定义前缀仍然用 <code>Ctrl + Alt + Shift</code>，不带 <code>Win</code>。以前用 Deskflow 时，带 <code>Win</code> 的组合经常没反应；不带它，也不会和 Windows 自己的 <code>Win</code> 组合键撞上。</p>
+<p>另外，<code>Win + L</code> 是 Windows 的系统锁屏键，一般的软件拦不住它。所以指针在 Mac 上时也别拿它当 Command + L 用，锁的多半是 Windows。这一条是推断，我没有专门去试。</p>
+<p>反过来用 Mac 的键盘控制 Windows，在 Oink 里是另一份映射，这篇不涉及。</p>
+<h2 id="四、Windows-端：AutoHotkey"><a href="#四、Windows-端：AutoHotkey" class="headerlink" title="四、Windows 端：AutoHotkey"></a>四、Windows 端：AutoHotkey</h2><p>Windows 这边只改了两处：</p>
+<ul>
+<li>屏蔽 <code>Win + .</code> 和 <code>Win + ;</code>，不让表情面板弹出来。</li>
+<li><code>Win + V</code> 改成打开 <a target="_blank" rel="noopener" href="https://github.com/yuan278501381/Tools3000">Tools3000</a> 的剪贴板历史。Windows 自带的那份在「设置 → 系统 → 剪贴板」里关掉，免得两份历史重复。</li>
+</ul>
+<p>从 <a target="_blank" rel="noopener" href="https://www.autohotkey.com/">AutoHotkey 官网</a> 安装 v2（我用的是 2.0.35），把下面的代码存成 <code>win-keys.ahk</code>，编码用 UTF-8：</p>
+<figure class="highlight autohotkey"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs autohotkey"><span class="hljs-meta">#Requires AutoHotkey v2.0</span><br><span class="hljs-meta">#SingleInstance Force</span><br><br><span class="hljs-comment">; 屏蔽表情面板：Win+. 和 Win+;</span><br><span class="hljs-title">#vkBE::</span><span class="hljs-keyword">return</span><br><span class="hljs-title">#vkBA::</span><span class="hljs-keyword">return</span><br><br><span class="hljs-comment">; Win+V 打开 Tools3000 的剪贴板历史（它的热键是 Alt+V）</span><br><span class="hljs-title">#vk56::</span>Send <span class="hljs-string">&quot;!v&quot;</span><br></code></pre></td></tr></table></figure>
+
+<p>要开机自启，就按 <code>Win + R</code> 输入 <code>shell:startup</code>，在打开的文件夹里建一个快捷方式，目标写成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">&quot;C:\Program Files\AutoHotkey\v2\AutoHotkey64_UIA.exe&quot; &quot;脚本的完整路径&quot;<br></code></pre></td></tr></table></figure>
+
+<p>用带 <code>_UIA</code> 的版本，是为了当前窗口以管理员身份运行时改键也能生效。</p>
+<p>指针在 Mac 上时，这些改键不会捣乱：上面测的 <code>Win + V</code>，Mac 收到的就是 Command + V，没有被脚本改掉。</p>
+<p>我自己的脚本里还有一个功能：<code>Ctrl + Alt + Shift + /</code> 弹出快捷键表。代码比较长，这里没放。按键回显用的是 Tools3000 自带的，我设成了 <code>Ctrl + Win + /</code> 开关。</p>
+<p>脚本要一直开着，从托盘退出后，上面的改键就全部失效，<code>Win + V</code> 会变回系统默认。</p>
+<h2 id="五、Mac-端：让-Mac-跟着-Windows-的按法"><a href="#五、Mac-端：让-Mac-跟着-Windows-的按法" class="headerlink" title="五、Mac 端：让 Mac 跟着 Windows 的按法"></a>五、Mac 端：让 Mac 跟着 Windows 的按法</h2><p>Mac 上切换窗口用 <a target="_blank" rel="noopener" href="https://contexts.co/">Contexts</a> 3.8.1，剪贴板历史用 <a target="_blank" rel="noopener" href="https://pastenow.app/">PasteNow</a> 2.29。它们自己的热键不用改：</p>
+<table>
+<thead>
+<tr>
+<th>软件</th>
+<th>自己的热键</th>
+<th>从 Windows 键盘直接按</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contexts 切到下一个窗口</td>
+<td><code>⌘⇥</code></td>
+<td><code>Win + Tab</code></td>
+</tr>
+<tr>
+<td>Contexts 反向切换</td>
+<td><code>⇧⌘⇥</code></td>
+<td><code>Win + Shift + Tab</code></td>
+</tr>
+<tr>
+<td>PasteNow 呼出主界面</td>
+<td><code>⌥⇥</code></td>
+<td><code>Alt + Tab</code></td>
+</tr>
+</tbody></table>
+<p>问题是 <code>Alt + Tab</code> 在 Windows 上切窗口，到 Mac 上却打开剪贴板。直接改这两个软件的热键，Mac 单独用的时候就得跟着改习惯。</p>
+<p>好在 Mac 能分清按键是从哪来的：Oink 送来的按键事件带着 Oink 的进程号，Mac 自带键盘的事件进程号是 0。所以我在 Hammerspoon 里加了一个模块，只翻译 Oink 送来的键：</p>
+<table>
+<thead>
+<tr>
+<th>从 Windows 键盘按</th>
+<th>翻译成</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Alt + Tab</code></td>
+<td><code>⌘⇥</code></td>
+<td>Contexts 切换窗口，松开 <code>Alt</code> 切过去</td>
+</tr>
+<tr>
+<td><code>Alt + Shift + Tab</code></td>
+<td><code>⇧⌘⇥</code></td>
+<td>Contexts 反向切换</td>
+</tr>
+<tr>
+<td><code>Alt + V</code></td>
+<td><code>⌥⇥</code></td>
+<td>PasteNow</td>
+</tr>
+<tr>
+<td><code>Ctrl + V</code></td>
+<td><code>⌘V</code></td>
+<td>粘贴</td>
+</tr>
+<tr>
+<td><code>Ctrl + C</code> &#x2F; <code>X</code></td>
+<td><code>⌘C</code> &#x2F; <code>⌘X</code></td>
+<td>复制 &#x2F; 剪切，终端里不改</td>
+</tr>
+<tr>
+<td><code>Ctrl + Z</code></td>
+<td><code>⌘Z</code></td>
+<td>撤销，终端里不改</td>
+</tr>
+</tbody></table>
+<p>Mac 自带键盘的按键原样放行，<code>⌘⇥</code> 和 <code>⌥⇥</code> 还是原来的作用。代码见第七节的 <code>modules/oink_keys.lua</code>。</p>
+<p><code>Ctrl + C</code> 在终端里是中断程序，不能一律改成复制，所以分两种情况：</p>
+<ul>
+<li><strong>终端 App</strong>（Ghostty、iTerm2 等，列在 <code>M.terminals</code> 里）：<code>Ctrl + C</code> &#x2F; <code>X</code> 原样放行，复制用 <code>Win + C</code>。</li>
+<li><strong>其他 App</strong>：先发 <code>⌘C</code>，0.2 秒后剪贴板没变化，说明没选中内容，就再补发原来的 <code>Ctrl + C</code>。这是为编辑器的内置终端准备的，没选中文字时按 <code>Ctrl + C</code> 还能中断程序。</li>
+</ul>
+<p><code>Ctrl + Z</code> 在终端里是挂起程序，所以终端 App 里也原样放行。编辑器的内置终端分不出来，在那里按 <code>Ctrl + Z</code> 会变成撤销。</p>
+<p>还有一点要注意：终端里的 <code>Ctrl + V</code> 原本有别的用途，比如 Vim 的块选择，改了以后从 Windows 键盘按就变成粘贴。不想改的 App 可以加进代码开头的 <code>M.keepCtrlV</code>。</p>
+<h2 id="六、Mac-端：安装-Hammerspoon"><a href="#六、Mac-端：安装-Hammerspoon" class="headerlink" title="六、Mac 端：安装 Hammerspoon"></a>六、Mac 端：安装 Hammerspoon</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">brew install --cask hammerspoon<br></code></pre></td></tr></table></figure>
+
+<p>打开 Hammerspoon，到「系统设置 → 隐私与安全性 → 辅助功能」里打开它的开关。<strong>授权后要退出并重新打开一次 Hammerspoon</strong>，我这里不重启，它读到的权限状态一直是未授权。</p>
+<p>如果之前装过 AeroSpace 这类窗口管理工具，先停掉，免得两边抢着管窗口。</p>
+<p>再装两个插件：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-built_in">mkdir</span> -p ~/.hammerspoon/Spoons ~/.hammerspoon/modules<br>git <span class="hljs-built_in">clone</span> --depth 1 https://github.com/mogenson/PaperWM.spoon.git ~/.hammerspoon/Spoons/PaperWM.spoon<br>curl -fsSL https://github.com/Hammerspoon/Spoons/raw/master/Spoons/KSheet.spoon.zip -o /tmp/KSheet.spoon.zip<br>unzip -oq /tmp/KSheet.spoon.zip -d ~/.hammerspoon/Spoons/<br></code></pre></td></tr></table></figure>
+
+<p>我的环境是 macOS 26.5.2、Hammerspoon 1.1.1。</p>
+<h2 id="七、Hammerspoon-配置代码"><a href="#七、Hammerspoon-配置代码" class="headerlink" title="七、Hammerspoon 配置代码"></a>七、Hammerspoon 配置代码</h2><p>代码里的 <code>cmd</code> 就是 Win（Command），<code>alt</code> 就是 Alt（Option），<code>ctrl</code> 就是 Ctrl（Control）。</p>
+<p>目录结构：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs text">~/.hammerspoon/<br>├── init.lua          # 入口，保存 .lua 文件后自动重载<br>├── Spoons/<br>│   ├── PaperWM.spoon/<br>│   └── KSheet.spoon/<br>└── modules/<br>    ├── hijack.lua    # Win + Q（⌘Q）防误退<br>    ├── apps.lua      # 切换 / 隐藏 App<br>    ├── window.lua    # 分屏<br>    ├── paperwm.lua   # PaperWM 开关和键位<br>    ├── ksheet.lua    # 快捷键速查浮层<br>    └── oink_keys.lua # 只翻译 Oink 送来的键<br></code></pre></td></tr></table></figure>
+
+<h3 id="init-lua"><a href="#init-lua" class="headerlink" title="init.lua"></a>init.lua</h3><figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- Hammerspoon 模块化主入口</span><br><span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;hs.ipc&#x27;</span>)<br><br><span class="hljs-comment">-- 保持全局引用，防止 Lua GC 回收 watcher / eventtap / hotkey</span><br><span class="hljs-built_in">_G</span>.HS = &#123;&#125;<br><br><span class="hljs-comment">-- 保存任意 .lua 文件自动热重载</span><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">reloadConfig</span><span class="hljs-params">(files)</span></span><br>  <span class="hljs-keyword">for</span> _, file <span class="hljs-keyword">in</span> <span class="hljs-built_in">pairs</span>(files) <span class="hljs-keyword">do</span><br>    <span class="hljs-keyword">if</span> file:<span class="hljs-built_in">sub</span>(<span class="hljs-number">-4</span>) == <span class="hljs-string">&#x27;.lua&#x27;</span> <span class="hljs-keyword">then</span><br>      hs.reload()<br>      <span class="hljs-keyword">return</span><br>    <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span><br><span class="hljs-built_in">_G</span>.HS.configWatcher = hs.pathwatcher.new(<span class="hljs-built_in">os</span>.<span class="hljs-built_in">getenv</span>(<span class="hljs-string">&#x27;HOME&#x27;</span>) .. <span class="hljs-string">&#x27;/.hammerspoon/&#x27;</span>, reloadConfig):start()<br><br><span class="hljs-comment">-- 手动热重载：Ctrl + Alt + Shift + R (⌃⌥⇧R)</span><br><span class="hljs-built_in">_G</span>.HS.reloadHotkey = hs.hotkey.bind(&#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;r&#x27;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>  hs.reload()<br><span class="hljs-keyword">end</span>)<br><br><span class="hljs-comment">-- 加载功能模块</span><br><span class="hljs-built_in">_G</span>.HS.hijack    = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;modules.hijack&#x27;</span>)<br><span class="hljs-built_in">_G</span>.HS.apps      = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;modules.apps&#x27;</span>)<br><span class="hljs-built_in">_G</span>.HS.window    = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;modules.window&#x27;</span>)<br><span class="hljs-built_in">_G</span>.HS.paperwm   = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;modules.paperwm&#x27;</span>)<br><span class="hljs-built_in">_G</span>.HS.ksheet    = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;modules.ksheet&#x27;</span>)<br><span class="hljs-built_in">_G</span>.HS.oinkKeys  = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;modules.oink_keys&#x27;</span>)<br><br>hs.alert.show(<span class="hljs-string">&#x27;Hammerspoon 已加载（无 Win 键模式）&#x27;</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="modules-apps-lua"><a href="#modules-apps-lua" class="headerlink" title="modules&#x2F;apps.lua"></a>modules&#x2F;apps.lua</h3><p>App 用 Bundle ID 匹配，不受中英文名影响。想换成自己的 App，改 <code>appMap</code> 就行，Bundle ID 可以用 <code>osascript -e &#39;id of app &quot;Claude&quot;&#39;</code> 查。</p>
+<figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- 极速一键切换 / 隐藏常用 App（Ctrl + Alt + Shift + 字母，不含 Win 键）</span><br><span class="hljs-keyword">local</span> M = &#123;&#125;<br><br><span class="hljs-keyword">local</span> hyper = &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;<br><br><span class="hljs-comment">-- 使用 Bundle ID 精确匹配（比 App 名称更稳，兼容 Electron / 中英文名）</span><br>M.appMap = &#123;<br>  t = <span class="hljs-string">&#x27;com.mitchellh.ghostty&#x27;</span>,          <span class="hljs-comment">-- Ghostty</span><br>  b = <span class="hljs-string">&#x27;com.google.Chrome&#x27;</span>,              <span class="hljs-comment">-- Google Chrome</span><br>  z = <span class="hljs-string">&#x27;dev.zed.Zed&#x27;</span>,                    <span class="hljs-comment">-- Zed</span><br>  i = <span class="hljs-string">&#x27;com.jetbrains.intellij&#x27;</span>,         <span class="hljs-comment">-- IntelliJ IDEA</span><br>  g = <span class="hljs-string">&#x27;com.jetbrains.goland&#x27;</span>,           <span class="hljs-comment">-- GoLand</span><br>  w = <span class="hljs-string">&#x27;com.tencent.xinWeChat&#x27;</span>,          <span class="hljs-comment">-- WeChat</span><br>  m = <span class="hljs-string">&#x27;ru.keepcoder.Telegram&#x27;</span>,          <span class="hljs-comment">-- Telegram</span><br>  o = <span class="hljs-string">&#x27;md.obsidian&#x27;</span>,                    <span class="hljs-comment">-- Obsidian</span><br>  e = <span class="hljs-string">&#x27;com.apple.finder&#x27;</span>,               <span class="hljs-comment">-- Finder</span><br>  c = <span class="hljs-string">&#x27;com.anthropic.claudefordesktop&#x27;</span>, <span class="hljs-comment">-- Claude</span><br>&#125;<br><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">toggleApp</span><span class="hljs-params">(bundleID)</span></span><br>  <span class="hljs-keyword">local</span> front = hs.application.frontmostApplication()<br>  <span class="hljs-keyword">if</span> front <span class="hljs-keyword">and</span> front:bundleID() == bundleID <span class="hljs-keyword">then</span><br>    front:hide()<br>    <span class="hljs-keyword">return</span><br>  <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">local</span> ok = hs.application.launchOrFocusByBundleID(bundleID)<br>  <span class="hljs-keyword">if</span> ok <span class="hljs-keyword">then</span><br>    <span class="hljs-keyword">local</span> app = hs.application.get(bundleID)<br>    <span class="hljs-keyword">if</span> app <span class="hljs-keyword">then</span><br>      app:unhide()<br>      <span class="hljs-keyword">local</span> win = app:mainWindow()<br>      <span class="hljs-keyword">if</span> win <span class="hljs-keyword">and</span> win:isMinimized() <span class="hljs-keyword">then</span><br>        win:unminimize()<br>      <span class="hljs-keyword">end</span><br>    <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span><br><br>M.hotkeys = &#123;&#125;<br><span class="hljs-keyword">for</span> key, bundleID <span class="hljs-keyword">in</span> <span class="hljs-built_in">pairs</span>(M.appMap) <span class="hljs-keyword">do</span><br>  <span class="hljs-built_in">table</span>.<span class="hljs-built_in">insert</span>(M.hotkeys, hs.hotkey.bind(hyper, key, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>    toggleApp(bundleID)<br>  <span class="hljs-keyword">end</span>))<br><span class="hljs-keyword">end</span><br><br><span class="hljs-keyword">return</span> M<br></code></pre></td></tr></table></figure>
+
+<h3 id="modules-window-lua"><a href="#modules-window-lua" class="headerlink" title="modules&#x2F;window.lua"></a>modules&#x2F;window.lua</h3><figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- 轻量窗口分屏与跨屏移动（⌃⌥ + 方向键 / 回车 / C / 1-4 / N）</span><br><span class="hljs-keyword">local</span> M = &#123;&#125;<br><br>hs.window.animationDuration = <span class="hljs-number">0</span> <span class="hljs-comment">-- 0 动画延迟，秒切窗口</span><br><br><span class="hljs-keyword">local</span> mods = &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span> &#125;<br><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">moveFrame</span><span class="hljs-params">(x, y, w, h)</span></span><br>  <span class="hljs-keyword">local</span> win = hs.window.focusedWindow()<br>  <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> win <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">local</span> f = win:screen():frame()<br>  win:setFrame(&#123;<br>    x = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">floor</span>(f.x + f.w * x),<br>    y = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">floor</span>(f.y + f.h * y),<br>    w = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">floor</span>(f.w * w),<br>    h = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">floor</span>(f.h * h),<br>  &#125;)<br><span class="hljs-keyword">end</span><br><br>M.hotkeys = &#123;<br>  <span class="hljs-comment">-- 半屏</span><br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;left&#x27;</span>,   <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">1.0</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;right&#x27;</span>,  <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">1.0</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;up&#x27;</span>,     <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.5</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;down&#x27;</span>,   <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.5</span>) <span class="hljs-keyword">end</span>),<br>  <span class="hljs-comment">-- 最大化 / 居中(80%)</span><br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;return&#x27;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;c&#x27;</span>,      <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.1</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">0.8</span>) <span class="hljs-keyword">end</span>),<br>  <span class="hljs-comment">-- 四分屏</span><br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;1&#x27;</span>,      <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;2&#x27;</span>,      <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;3&#x27;</span>,      <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>) <span class="hljs-keyword">end</span>),<br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;4&#x27;</span>,      <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> moveFrame(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.5</span>) <span class="hljs-keyword">end</span>),<br>  <span class="hljs-comment">-- 移到下一个显示器</span><br>  hs.hotkey.bind(mods, <span class="hljs-string">&#x27;n&#x27;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>    <span class="hljs-keyword">local</span> win = hs.window.focusedWindow()<br>    <span class="hljs-keyword">if</span> win <span class="hljs-keyword">then</span><br>      win:moveToScreen(win:screen():<span class="hljs-built_in">next</span>(), <span class="hljs-literal">false</span>, <span class="hljs-literal">true</span>)<br>    <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">end</span>),<br>&#125;<br><br><span class="hljs-keyword">return</span> M<br></code></pre></td></tr></table></figure>
+
+<h3 id="modules-hijack-lua"><a href="#modules-hijack-lua" class="headerlink" title="modules&#x2F;hijack.lua"></a>modules&#x2F;hijack.lua</h3><figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- ⌘Q 防误退</span><br><span class="hljs-keyword">local</span> M = &#123;&#125;<br><br><span class="hljs-keyword">local</span> lastQuitTime = <span class="hljs-number">0</span><br><span class="hljs-keyword">local</span> doubleQuitWindow = <span class="hljs-number">1.2</span> <span class="hljs-comment">-- 秒内按两次才退出</span><br><span class="hljs-keyword">local</span> quitExcludeBundleIDs = &#123;<br>  [<span class="hljs-string">&#x27;com.apple.finder&#x27;</span>] = <span class="hljs-literal">true</span>, <span class="hljs-comment">-- Finder 本身不允许退出</span><br>&#125;<br><br>M.quitHotkey = hs.hotkey.bind(&#123; <span class="hljs-string">&#x27;cmd&#x27;</span> &#125;, <span class="hljs-string">&#x27;q&#x27;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>  <span class="hljs-keyword">local</span> app = hs.application.frontmostApplication()<br>  <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> app <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">end</span><br><br>  <span class="hljs-keyword">local</span> bid = app:bundleID() <span class="hljs-keyword">or</span> <span class="hljs-string">&#x27;&#x27;</span><br>  <span class="hljs-keyword">if</span> quitExcludeBundleIDs[bid] <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">end</span><br><br>  <span class="hljs-keyword">local</span> now = hs.timer.secondsSinceEpoch()<br>  <span class="hljs-keyword">if</span> (now - lastQuitTime) &lt; doubleQuitWindow <span class="hljs-keyword">then</span><br>    lastQuitTime = <span class="hljs-number">0</span><br>    hs.alert.closeAll()<br>    app:kill()<br>  <span class="hljs-keyword">else</span><br>    lastQuitTime = now<br>    hs.alert.closeAll()<br>    hs.alert.show(<span class="hljs-string">&#x27;再按一次 ⌘Q 退出 &#x27;</span> .. (app:name() <span class="hljs-keyword">or</span> <span class="hljs-string">&#x27;&#x27;</span>), <span class="hljs-number">1.1</span>)<br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span>)<br><br><span class="hljs-keyword">return</span> M<br></code></pre></td></tr></table></figure>
+
+<h3 id="modules-paperwm-lua"><a href="#modules-paperwm-lua" class="headerlink" title="modules&#x2F;paperwm.lua"></a>modules&#x2F;paperwm.lua</h3><p>热键用 <code>hs.hotkey.new</code> 创建，不会立即生效，等 PaperWM 开启时才启用。<code>ignoreApps</code> 里是不想被平铺的小工具，按自己的情况改。</p>
+<figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- PaperWM.spoon 横向滚动式平铺窗口管理（Ctrl + Alt + Shift + P 一键开关）</span><br><span class="hljs-keyword">local</span> M = &#123;&#125;<br><br><span class="hljs-keyword">local</span> PaperWM = hs.loadSpoon(<span class="hljs-string">&#x27;PaperWM&#x27;</span>)<br><span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> PaperWM <span class="hljs-keyword">then</span><br>  hs.alert.show(<span class="hljs-string">&#x27;PaperWM.spoon 加载失败&#x27;</span>)<br>  <span class="hljs-keyword">return</span> M<br><span class="hljs-keyword">end</span><br><br>PaperWM.window_gap = <span class="hljs-number">8</span><br>PaperWM.screen_margin = <span class="hljs-number">8</span><br>PaperWM.window_ratios = &#123; <span class="hljs-number">0.38195</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.61804</span> &#125;<br><br><span class="hljs-comment">-- 排除桌面小组件和常驻工具，避免被强制平铺</span><br><span class="hljs-keyword">local</span> ignoreApps = &#123;<br>  <span class="hljs-string">&#x27;Widgetify&#x27;</span>,<br>  <span class="hljs-string">&#x27;uTools&#x27;</span>,<br>  <span class="hljs-string">&#x27;Contexts&#x27;</span>,<br>  <span class="hljs-string">&#x27;PasteNow&#x27;</span>,<br>  <span class="hljs-string">&#x27;Bartender 6&#x27;</span>,<br>  <span class="hljs-string">&#x27;iShot Pro&#x27;</span>,<br>  <span class="hljs-string">&#x27;LaunchNext&#x27;</span>,<br>  <span class="hljs-string">&#x27;System Settings&#x27;</span>,<br>  <span class="hljs-string">&#x27;系统设置&#x27;</span>,<br>  <span class="hljs-string">&#x27;Hammerspoon&#x27;</span>,<br>&#125;<br><span class="hljs-keyword">for</span> _, appName <span class="hljs-keyword">in</span> <span class="hljs-built_in">ipairs</span>(ignoreApps) <span class="hljs-keyword">do</span><br>  PaperWM.window_filter:setAppFilter(appName, <span class="hljs-literal">false</span>)<br><span class="hljs-keyword">end</span><br><br><span class="hljs-comment">-- 仅在 PaperWM 开启时动态启用，关闭时彻底释放，且完全不含 Win 键</span><br><span class="hljs-keyword">local</span> actions = PaperWM.actions.actions()<br><span class="hljs-keyword">local</span> keySpec = &#123;<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;left&#x27;</span>,   <span class="hljs-string">&#x27;focus_left&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;right&#x27;</span>,  <span class="hljs-string">&#x27;focus_right&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;up&#x27;</span>,     <span class="hljs-string">&#x27;focus_up&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;down&#x27;</span>,   <span class="hljs-string">&#x27;focus_down&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;left&#x27;</span>,   <span class="hljs-string">&#x27;swap_left&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;right&#x27;</span>,  <span class="hljs-string">&#x27;swap_right&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;up&#x27;</span>,     <span class="hljs-string">&#x27;swap_up&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;down&#x27;</span>,   <span class="hljs-string">&#x27;swap_down&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;c&#x27;</span>,      <span class="hljs-string">&#x27;center_window&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;f&#x27;</span>,      <span class="hljs-string">&#x27;full_width&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;r&#x27;</span>,      <span class="hljs-string">&#x27;cycle_width&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;s&#x27;</span>,      <span class="hljs-string">&#x27;split_screen&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;[&#x27;</span>,      <span class="hljs-string">&#x27;slurp_in&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;]&#x27;</span>,      <span class="hljs-string">&#x27;barf_out&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;escape&#x27;</span>, <span class="hljs-string">&#x27;toggle_floating&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;,&#x27;</span>,      <span class="hljs-string">&#x27;switch_space_l&#x27;</span> &#125;,<br>  &#123; &#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;,        <span class="hljs-string">&#x27;.&#x27;</span>,      <span class="hljs-string">&#x27;switch_space_r&#x27;</span> &#125;,<br>&#125;<br><br>M.hotkeys = &#123;&#125;<br><span class="hljs-keyword">for</span> _, item <span class="hljs-keyword">in</span> <span class="hljs-built_in">ipairs</span>(keySpec) <span class="hljs-keyword">do</span><br>  <span class="hljs-keyword">local</span> fn = actions[item[<span class="hljs-number">3</span>]]<br>  <span class="hljs-keyword">if</span> fn <span class="hljs-keyword">then</span><br>    <span class="hljs-built_in">table</span>.<span class="hljs-built_in">insert</span>(M.hotkeys, hs.hotkey.new(item[<span class="hljs-number">1</span>], item[<span class="hljs-number">2</span>], fn))<br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span><br><br>M.enabled = <span class="hljs-literal">false</span><br>M.spoon = PaperWM<br><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">setHotkeysEnabled</span><span class="hljs-params">(flag)</span></span><br>  <span class="hljs-keyword">for</span> _, hk <span class="hljs-keyword">in</span> <span class="hljs-built_in">ipairs</span>(M.hotkeys) <span class="hljs-keyword">do</span><br>    <span class="hljs-keyword">if</span> flag <span class="hljs-keyword">then</span> hk:enable() <span class="hljs-keyword">else</span> hk:disable() <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span><br><br><span class="hljs-comment">-- 按 Ctrl + Alt + Shift + P 一键开启/关闭 PaperWM</span><br>M.toggleHotkey = hs.hotkey.bind(&#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;p&#x27;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>  <span class="hljs-keyword">if</span> M.enabled <span class="hljs-keyword">then</span><br>    setHotkeysEnabled(<span class="hljs-literal">false</span>)<br>    PaperWM:stop()<br>    M.enabled = <span class="hljs-literal">false</span><br>    hs.alert.show(<span class="hljs-string">&#x27;PaperWM 平铺模式：已关闭（已释放 ⌃⇧ 热键）&#x27;</span>)<br>  <span class="hljs-keyword">else</span><br>    PaperWM:start()<br>    setHotkeysEnabled(<span class="hljs-literal">true</span>)<br>    M.enabled = <span class="hljs-literal">true</span><br>    hs.alert.show(<span class="hljs-string">&#x27;PaperWM 平铺模式：已开启（使用 Ctrl+Shift 操作）&#x27;</span>)<br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span>)<br><br><span class="hljs-keyword">return</span> M<br></code></pre></td></tr></table></figure>
+
+<h3 id="modules-ksheet-lua"><a href="#modules-ksheet-lua" class="headerlink" title="modules&#x2F;ksheet.lua"></a>modules&#x2F;ksheet.lua</h3><figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- KSheet.spoon 当前 App 快捷键速查浮层（Ctrl + Alt + Shift + /）</span><br><span class="hljs-keyword">local</span> M = &#123;&#125;<br><br><span class="hljs-keyword">local</span> KSheet = hs.loadSpoon(<span class="hljs-string">&#x27;KSheet&#x27;</span>)<br><span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> KSheet <span class="hljs-keyword">then</span><br>  hs.alert.show(<span class="hljs-string">&#x27;KSheet.spoon 加载失败&#x27;</span>)<br>  <span class="hljs-keyword">return</span> M<br><span class="hljs-keyword">end</span><br><br>M.visible = <span class="hljs-literal">false</span><br>M.spoon = KSheet<br><br>M.hotkey = hs.hotkey.bind(&#123; <span class="hljs-string">&#x27;ctrl&#x27;</span>, <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;, <span class="hljs-string">&#x27;/&#x27;</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>  <span class="hljs-keyword">if</span> M.visible <span class="hljs-keyword">then</span><br>    KSheet:hide()<br>    M.visible = <span class="hljs-literal">false</span><br>  <span class="hljs-keyword">else</span><br>    KSheet:show()<br>    M.visible = <span class="hljs-literal">true</span><br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span>)<br><br><span class="hljs-keyword">return</span> M<br></code></pre></td></tr></table></figure>
+
+<h3 id="modules-oink-keys-lua"><a href="#modules-oink-keys-lua" class="headerlink" title="modules&#x2F;oink_keys.lua"></a>modules&#x2F;oink_keys.lua</h3><p>不用 Oink 的话，把 <code>/Oink.app/</code> 换成你用的键鼠共享软件的路径，前提是它送来的事件也带自己的进程号。</p>
+<figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-comment">-- 让 Windows 键盘控制 Mac 时沿用 Windows 的按法（只处理 Oink 送来的键）</span><br><span class="hljs-comment">--   Alt + Tab / Alt + Shift + Tab  切换窗口 / 反向（Contexts 的 ⌘Tab / ⇧⌘Tab）</span><br><span class="hljs-comment">--   Alt + V                        剪贴板历史（PasteNow 的 ⌥Tab）</span><br><span class="hljs-comment">--   Ctrl + C / X / V               复制 / 剪切 / 粘贴（⌘C / ⌘X / ⌘V）；终端里 Ctrl + C / X 不改</span><br><span class="hljs-comment">--   Ctrl + Z                       撤销（⌘Z）；终端里不改，留给挂起程序</span><br><span class="hljs-comment">--   Win + C / X / V 到 Mac 本来就是 ⌘C / ⌘X / ⌘V，照常可用</span><br><span class="hljs-comment">-- Mac 自带键盘的按键来源不是 Oink，全部原样放行。</span><br><span class="hljs-keyword">local</span> M = &#123;&#125;<br><br><span class="hljs-keyword">local</span> event = hs.eventtap.event<br><span class="hljs-keyword">local</span> types = event.types<br><span class="hljs-keyword">local</span> sourcePid = event.properties.eventSourceUnixProcessID<br><br><span class="hljs-keyword">local</span> TAB, CMD, Z, X, C, V = <span class="hljs-number">48</span>, <span class="hljs-number">55</span>, <span class="hljs-number">6</span>, <span class="hljs-number">7</span>, <span class="hljs-number">8</span>, <span class="hljs-number">9</span> <span class="hljs-comment">-- 虚拟键码，不受键盘布局影响</span><br><span class="hljs-keyword">local</span> PASTENOW = <span class="hljs-string">&#x27;app.pastenow.PasteNow&#x27;</span><br><br><span class="hljs-comment">-- 不想把 Ctrl + V 改成粘贴的 App，填 Bundle ID，比如 [&#x27;com.mitchellh.ghostty&#x27;] = true</span><br>M.keepCtrlV = &#123;&#125;<br><br><span class="hljs-comment">-- 终端：Ctrl + C 要留给中断程序，Ctrl + C / X / Z 不改，复制用 Win + C</span><br>M.terminals = &#123;<br>  [<span class="hljs-string">&#x27;com.mitchellh.ghostty&#x27;</span>] = <span class="hljs-literal">true</span>,<br>  [<span class="hljs-string">&#x27;com.apple.Terminal&#x27;</span>] = <span class="hljs-literal">true</span>,<br>  [<span class="hljs-string">&#x27;com.googlecode.iterm2&#x27;</span>] = <span class="hljs-literal">true</span>,<br>  [<span class="hljs-string">&#x27;net.kovidgoyal.kitty&#x27;</span>] = <span class="hljs-literal">true</span>,<br>  [<span class="hljs-string">&#x27;com.github.wez.wezterm&#x27;</span>] = <span class="hljs-literal">true</span>,<br>  [<span class="hljs-string">&#x27;org.alacritty&#x27;</span>] = <span class="hljs-literal">true</span>,<br>  [<span class="hljs-string">&#x27;dev.warp.Warp-Stable&#x27;</span>] = <span class="hljs-literal">true</span>,<br>&#125;<br><br><span class="hljs-keyword">local</span> isOink = &#123;&#125; <span class="hljs-comment">-- pid → 是不是 Oink，查一次就记住</span><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">fromOink</span><span class="hljs-params">(e)</span></span><br>  <span class="hljs-keyword">local</span> pid = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">floor</span>(e:getProperty(sourcePid) <span class="hljs-keyword">or</span> <span class="hljs-number">0</span>)<br>  <span class="hljs-keyword">if</span> pid == <span class="hljs-number">0</span> <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span> <span class="hljs-keyword">end</span> <span class="hljs-comment">-- 真实键盘</span><br>  <span class="hljs-keyword">if</span> isOink[pid] == <span class="hljs-literal">nil</span> <span class="hljs-keyword">then</span><br>    <span class="hljs-keyword">local</span> <span class="hljs-built_in">path</span> = hs.<span class="hljs-built_in">execute</span>(<span class="hljs-built_in">string</span>.<span class="hljs-built_in">format</span>(<span class="hljs-string">&#x27;/bin/ps -o comm= -p %d&#x27;</span>, pid)) <span class="hljs-keyword">or</span> <span class="hljs-string">&#x27;&#x27;</span><br>    isOink[pid] = <span class="hljs-built_in">path</span>:<span class="hljs-built_in">find</span>(<span class="hljs-string">&#x27;/Oink.app/&#x27;</span>, <span class="hljs-number">1</span>, <span class="hljs-literal">true</span>) ~= <span class="hljs-literal">nil</span><br>  <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">return</span> isOink[pid]<br><span class="hljs-keyword">end</span><br><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">press</span><span class="hljs-params">(mods, code)</span></span><br>  event.newKeyEvent(mods, code, <span class="hljs-literal">true</span>):post()<br>  event.newKeyEvent(mods, code, <span class="hljs-literal">false</span>):post()<br><span class="hljs-keyword">end</span><br><br><span class="hljs-keyword">local</span> swallowed = &#123;&#125; <span class="hljs-comment">-- 按下被拦掉的键，松开也要拦</span><br><span class="hljs-keyword">local</span> switching = <span class="hljs-literal">false</span><br><span class="hljs-keyword">local</span> timers = &#123;&#125; <span class="hljs-comment">-- 留住引用，防止定时器还没触发就被回收</span><br><br><span class="hljs-comment">-- 按住 Alt 期间替用户按住 ⌘，Contexts 的面板会一直开着；松开 Alt 时再松开 ⌘</span><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">endSwitch</span><span class="hljs-params">()</span></span><br>  <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> switching <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">end</span><br>  switching = <span class="hljs-literal">false</span><br>  <span class="hljs-keyword">if</span> timers.guard <span class="hljs-keyword">then</span> timers.guard:stop(); timers.guard = <span class="hljs-literal">nil</span> <span class="hljs-keyword">end</span><br>  event.newKeyEvent(CMD, <span class="hljs-literal">false</span>):setFlags(&#123;&#125;):post() <span class="hljs-comment">-- 清掉反向切换留下的 Shift 标记</span><br><span class="hljs-keyword">end</span><br><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">startSwitch</span><span class="hljs-params">(reverse)</span></span><br>  switching = <span class="hljs-literal">true</span><br>  event.newKeyEvent(CMD, <span class="hljs-literal">true</span>):setFlags(&#123; cmd = <span class="hljs-literal">true</span> &#125;):post()<br>  press(<span class="hljs-built_in">reverse</span> <span class="hljs-keyword">and</span> &#123; <span class="hljs-string">&#x27;cmd&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125; <span class="hljs-keyword">or</span> &#123; <span class="hljs-string">&#x27;cmd&#x27;</span> &#125;, TAB)<br>  timers.guard = hs.timer.doAfter(<span class="hljs-number">20</span>, endSwitch) <span class="hljs-comment">-- 万一漏掉松开事件，别让 ⌘ 一直按着</span><br><span class="hljs-keyword">end</span><br><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">showClipboard</span><span class="hljs-params">()</span></span><br>  <span class="hljs-keyword">if</span> hs.application.get(PASTENOW) <span class="hljs-keyword">then</span><br>    press(&#123; <span class="hljs-string">&#x27;alt&#x27;</span> &#125;, TAB)<br>  <span class="hljs-keyword">else</span><br>    hs.application.launchOrFocusByBundleID(PASTENOW)<br>    hs.alert.show(<span class="hljs-string">&#x27;PasteNow 没在运行，正在启动，稍后再按一次 Alt + V&#x27;</span>)<br>  <span class="hljs-keyword">end</span><br><span class="hljs-keyword">end</span><br><br><span class="hljs-comment">-- 先当复制 / 剪切处理；剪贴板没变化说明没选中内容，再补发原来的 Ctrl + C / X。</span><br><span class="hljs-comment">-- 这样在编辑器的内置终端里，没选中文字时 Ctrl + C 仍然能中断程序。</span><br><span class="hljs-keyword">local</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">copyOrCut</span><span class="hljs-params">(code)</span></span><br>  <span class="hljs-keyword">local</span> before = hs.pasteboard.changeCount()<br>  press(&#123; <span class="hljs-string">&#x27;cmd&#x27;</span> &#125;, code)<br>  timers.copy = hs.timer.doAfter(<span class="hljs-number">0.2</span>, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span><br>    <span class="hljs-keyword">if</span> hs.pasteboard.changeCount() == before <span class="hljs-keyword">then</span> press(&#123; <span class="hljs-string">&#x27;ctrl&#x27;</span> &#125;, code) <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">end</span>)<br><span class="hljs-keyword">end</span><br><br>M.tap = hs.eventtap.new(&#123; types.keyDown, types.keyUp, types.flagsChanged &#125;, <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">(e)</span></span><br>  <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> fromOink(e) <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span> <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">local</span> kind, code, flags = e:getType(), e:getKeyCode(), e:getFlags()<br><br>  <span class="hljs-keyword">if</span> kind == types.flagsChanged <span class="hljs-keyword">then</span><br>    <span class="hljs-keyword">if</span> switching <span class="hljs-keyword">then</span><br>      <span class="hljs-keyword">if</span> flags.alt <span class="hljs-keyword">then</span><br>        e:setFlags(&#123; cmd = <span class="hljs-literal">true</span>, shift = flags.shift &#125;) <span class="hljs-comment">-- 切换途中按 / 松 Shift</span><br>      <span class="hljs-keyword">else</span><br>        timers.release = hs.timer.doAfter(<span class="hljs-number">0</span>, endSwitch)<br>      <span class="hljs-keyword">end</span><br>    <span class="hljs-keyword">end</span><br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span><br>  <span class="hljs-keyword">end</span><br><br>  <span class="hljs-keyword">if</span> kind == types.keyUp <span class="hljs-keyword">then</span><br>    <span class="hljs-keyword">if</span> swallowed[code] <span class="hljs-keyword">then</span><br>      swallowed[code] = <span class="hljs-literal">nil</span><br>      <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span><br>    <span class="hljs-keyword">end</span><br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span><br>  <span class="hljs-keyword">end</span><br><br>  <span class="hljs-keyword">local</span> action<br>  <span class="hljs-keyword">if</span> switching <span class="hljs-keyword">then</span><br>    <span class="hljs-comment">-- Tab、方向键、Esc 等，都按 ⌘（或 ⇧⌘）组合交给 Contexts</span><br>    action = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> press(flags.shift <span class="hljs-keyword">and</span> &#123; <span class="hljs-string">&#x27;cmd&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125; <span class="hljs-keyword">or</span> &#123; <span class="hljs-string">&#x27;cmd&#x27;</span> &#125;, code) <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">elseif</span> code == TAB <span class="hljs-keyword">and</span> flags:containExactly(&#123; <span class="hljs-string">&#x27;alt&#x27;</span> &#125;) <span class="hljs-keyword">then</span><br>    action = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> startSwitch(<span class="hljs-literal">false</span>) <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">elseif</span> code == TAB <span class="hljs-keyword">and</span> flags:containExactly(&#123; <span class="hljs-string">&#x27;alt&#x27;</span>, <span class="hljs-string">&#x27;shift&#x27;</span> &#125;) <span class="hljs-keyword">then</span><br>    action = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> startSwitch(<span class="hljs-literal">true</span>) <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">elseif</span> code == V <span class="hljs-keyword">and</span> flags:containExactly(&#123; <span class="hljs-string">&#x27;alt&#x27;</span> &#125;) <span class="hljs-keyword">then</span><br>    action = showClipboard<br>  <span class="hljs-keyword">elseif</span> (code == C <span class="hljs-keyword">or</span> code == X <span class="hljs-keyword">or</span> code == V <span class="hljs-keyword">or</span> code == Z) <span class="hljs-keyword">and</span> flags:containExactly(&#123; <span class="hljs-string">&#x27;ctrl&#x27;</span> &#125;) <span class="hljs-keyword">then</span><br>    <span class="hljs-keyword">local</span> front = hs.application.frontmostApplication()<br>    <span class="hljs-keyword">local</span> bid = front <span class="hljs-keyword">and</span> front:bundleID() <span class="hljs-keyword">or</span> <span class="hljs-string">&#x27;&#x27;</span><br>    <span class="hljs-keyword">if</span> code == V <span class="hljs-keyword">then</span><br>      <span class="hljs-keyword">if</span> M.keepCtrlV[bid] <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span> <span class="hljs-keyword">end</span><br>      action = <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> press(&#123; <span class="hljs-string">&#x27;cmd&#x27;</span> &#125;, V) <span class="hljs-keyword">end</span><br>    <span class="hljs-keyword">else</span><br>      <span class="hljs-keyword">if</span> M.terminals[bid] <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span> <span class="hljs-keyword">end</span><br>      action = code == Z <span class="hljs-keyword">and</span> <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> press(&#123; <span class="hljs-string">&#x27;cmd&#x27;</span> &#125;, Z) <span class="hljs-keyword">end</span> <span class="hljs-keyword">or</span> <span class="hljs-function"><span class="hljs-keyword">function</span><span class="hljs-params">()</span></span> copyOrCut(code) <span class="hljs-keyword">end</span><br>    <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">end</span><br><br>  <span class="hljs-keyword">if</span> action <span class="hljs-keyword">then</span><br>    swallowed[code] = <span class="hljs-literal">true</span><br>    action()<br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span><br>  <span class="hljs-keyword">end</span><br>  <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span><br><span class="hljs-keyword">end</span>)<br>M.tap:start()<br><br><span class="hljs-keyword">return</span> M<br></code></pre></td></tr></table></figure>
+
+<h2 id="八、几点说明"><a href="#八、几点说明" class="headerlink" title="八、几点说明"></a>八、几点说明</h2><ul>
+<li>原来还有一个按 App 自动切换输入法的模块，后来用不上，已经关掉。</li>
+<li><code>Ctrl + Shift + Esc</code> 在 Mac 上是 PaperWM 的浮动窗口，在 Windows 上是任务管理器。指针在 Mac 上时会不会被 Windows 截走，我没有单独测过，有冲突就在 <code>keySpec</code> 里换一个键。</li>
+<li><code>oink_keys.lua</code> 是从 Windows 端用脚本模拟按键测的：<code>Alt + Tab</code>、<code>Alt + Shift + Tab</code>、<code>Alt + V</code>、<code>Ctrl + C</code> &#x2F; <code>X</code> &#x2F; <code>V</code>、<code>Win + C</code> &#x2F; <code>V</code> 都符合上面的表，<code>Ctrl + Z</code> 是用键盘实际按的；编辑器内置终端里的中断没有单独试；不是 Oink 送来的 <code>Ctrl + V</code> 没有被改。</li>
+<li>想确认 Mac 上的热键有没有注册上，可以在 Hammerspoon 控制台执行：</li>
+</ul>
+<figure class="highlight lua"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs lua"><span class="hljs-keyword">for</span> _, h <span class="hljs-keyword">in</span> <span class="hljs-built_in">ipairs</span>(hs.hotkey.getHotkeys()) <span class="hljs-keyword">do</span> <span class="hljs-built_in">print</span>(h.idx) <span class="hljs-keyword">end</span><br></code></pre></td></tr></table></figure>
+
+              
+            </div>
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/" class="category-chain-item">技术笔记</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/%E6%8A%80%E6%9C%AF%E7%AC%94%E8%AE%B0/%E7%B3%BB%E7%BB%9F%E6%8A%98%E8%85%BE/" class="category-chain-item">系统折腾</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Oink/">#Oink</a>
+      
+        <a href="/tags/Hammerspoon/">#Hammerspoon</a>
+      
+        <a href="/tags/AutoHotkey/">#AutoHotkey</a>
+      
+        <a href="/tags/macOS/">#macOS</a>
+      
+        <a href="/tags/Windows/">#Windows</a>
+      
+        <a href="/tags/%E5%BF%AB%E6%8D%B7%E9%94%AE/">#快捷键</a>
+      
+        <a href="/tags/PaperWM/">#PaperWM</a>
+      
+        <a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/">#效率工具</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>一把键盘管 Mac 和 Windows：Oink 共享键盘的快捷键配置</div>
+      <div>https://kingjem.github.io/2026/12/17/Hammerspoon-Mac-全局快捷键配置/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Ruhai</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月17日</div>
+        </div>
+      
+      
+      <div class="license-meta-item">
+        <div>许可协议</div>
+        <div>
+          
+            
+            
+              <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+              <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                <i class="iconfont icon-by"></i>
+              </span>
+              </a>
+            
+          
+        </div>
+      </div>
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/12/22/%E5%B0%BC%E5%BA%B7%E7%AC%AC%E4%B8%89%E6%96%B9%E4%BC%A0%E5%9B%BE%E4%B8%8E%E6%91%84%E5%BD%B1App%E8%B0%83%E7%A0%94/" title="尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">尼康第三方传图与摄影 App 调研：NikonLink、ZRelay、影控台、SpektraLab 等 13 款</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/12/ImmortalWrt-%E5%AE%B6%E5%BA%AD%E7%BD%91%E7%BB%9C%E5%85%A8%E9%93%BE%E8%B7%AF%E4%BC%98%E5%8C%96%E4%B8%8E%E6%8E%92%E9%9A%9C%E5%AE%9E%E5%BD%95/" title="家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS">
+                        <span class="hidden-mobile">家庭网络全链路优化与排障实录：ImmortalWrt（NX30 Pro）+ 香橙派 + 飞牛 OS</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> <br> <a href="https://github.com/KingJem" target="_blank" rel="noopener"><span>github.com/KingJem</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.0/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      headingSelector : CONFIG.toc.headingSelector || 'h1,h2,h3,h4,h5,h6',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      collapseDepth   : CONFIG.toc.collapseDepth || 0,
+      scrollSmooth    : true,
+      headingsOffset  : -boardTop
+    });
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+  });
+</script>
+
+
+  <script>
+  (function() {
+    var enableLang = CONFIG.code_language.enable && CONFIG.code_language.default;
+    var enableCopy = CONFIG.copy_btn;
+    if (!enableLang && !enableCopy) {
+      return;
+    }
+
+    function getBgClass(ele) {
+      return Fluid.utils.getBackgroundLightness(ele) >= 0 ? 'code-widget-light' : 'code-widget-dark';
+    }
+
+    var copyTmpl = '';
+    copyTmpl += '<div class="code-widget">';
+    copyTmpl += 'LANG';
+    copyTmpl += '</div>';
+    jQuery('.markdown-body pre').each(function() {
+      var $pre = jQuery(this);
+      if ($pre.find('code.mermaid').length > 0) {
+        return;
+      }
+      if ($pre.find('span.line').length > 0) {
+        return;
+      }
+
+      var lang = '';
+
+      if (enableLang) {
+        lang = CONFIG.code_language.default;
+        if ($pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2 && $pre.children().hasClass('hljs')) {
+          lang = $pre[0].children[0].classList[1];
+        } else if ($pre[0].getAttribute('data-language')) {
+          lang = $pre[0].getAttribute('data-language');
+        } else if ($pre.parent().hasClass('sourceCode') && $pre[0].children.length > 0 && $pre[0].children[0].classList.length >= 2) {
+          lang = $pre[0].children[0].classList[1];
+          $pre.parent().addClass('code-wrapper');
+        } else if ($pre.parent().hasClass('markdown-body') && $pre[0].classList.length === 0) {
+          $pre.wrap('<div class="code-wrapper"></div>');
+        }
+        lang = lang.toUpperCase().replace('NONE', CONFIG.code_language.default);
+      }
+      $pre.append(copyTmpl.replace('LANG', lang).replace('code-widget">',
+        getBgClass($pre[0]) + (enableCopy ? ' code-widget copy-btn" data-clipboard-snippet><i class="iconfont icon-copy"></i>' : ' code-widget">')));
+
+      if (enableCopy) {
+        Fluid.utils.createScript('https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js', function() {
+          var clipboard = new window.ClipboardJS('.copy-btn', {
+            target: function(trigger) {
+              var nodes = trigger.parentNode.childNodes;
+              for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].tagName === 'CODE') {
+                  return nodes[i];
+                }
+              }
+            }
+          });
+          clipboard.on('success', function(e) {
+            e.clearSelection();
+            e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-copy', 'icon-success');
+            setTimeout(function() {
+              e.trigger.innerHTML = e.trigger.innerHTML.replace('icon-success', 'icon-copy');
+            }, 2000);
+          });
+        });
+      }
+    });
+  })();
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
